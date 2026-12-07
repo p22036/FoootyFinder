@@ -1,0 +1,2382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FootyFinder — Complete Football Honors & Tournament Archive</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .glass-header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .card-hover {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(16, 185, 129, 0.08);
+      border-color: #10b981;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.97) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-animate {
+      animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Sticky Top Navigation & Controls -->
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-3.5">
+      <!-- Row 1: Brand & Language Switcher -->
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-sm shadow-emerald-500/20">
+            <!-- Trophy + Football SVG -->
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+              <path d="M4 22h16" />
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">FootyFinder</h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70" id="badge-archive">1916–2026 Official Archive</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Language Switcher Dropdown -->
+        <div class="relative" id="lang-wrapper">
+          <button id="lang-btn" type="button" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-xs text-xs sm:text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+            <span id="current-lang-label">English</span>
+            <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="lang-menu" class="hidden absolute right-0 mt-2 w-44 rounded-2xl bg-white border border-slate-200 shadow-xl py-1.5 z-50">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Small Interactive Tournament Selector Bar -->
+      <div class="space-y-2">
+        <div class="relative" id="comp-selector-wrapper">
+          <button id="comp-selector-btn" type="button" class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50/90 border border-slate-300/90 hover:border-emerald-500 shadow-xs text-left transition focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span id="selected-comp-icon" class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-200/60"></span>
+              <div class="min-w-0">
+                <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider leading-none mb-0.5" id="lbl-select-tournament">Select Competition or Award</div>
+                <div class="text-sm sm:text-base font-bold text-slate-900 truncate" id="selected-comp-title">Ballon d'Or</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="selected-comp-count" class="hidden sm:inline-block px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600">71 Editions</span>
+              <div class="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
+                <svg id="comp-chevron" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+          </button>
+
+          <!-- Rich Dropdown Menu of All 14 Choices -->
+          <div id="comp-dropdown" class="hidden absolute left-0 right-0 mt-2 rounded-2xl bg-white border border-slate-200 shadow-2xl p-3 sm:p-4 z-50 max-h-[75vh] overflow-y-auto">
+            <div id="comp-menu-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3: Secondary Year Input Bar Directly Underneath -->
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </div>
+            <input
+              id="year-input"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="Insert a year (e.g. 2024, 1998) or keep scrolling down..."
+              class="w-full pl-10 pr-9 py-2 rounded-xl bg-slate-100/80 hover:bg-slate-100 focus:bg-white border border-slate-200/90 focus:border-emerald-500 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition"
+            />
+            <button id="clear-year-btn" type="button" title="Clear year" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <button id="sort-toggle-btn" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shrink-0 transition" title="Toggle chronological order">
+            <svg class="w-3.5 h-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+            <span id="sort-label">Newest</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Feed -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5">
+    <!-- Competition Summary Banner -->
+    <div id="comp-banner" class="mb-5 p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="banner-category" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/60">Individual Award</span>
+          <span id="banner-span" class="text-xs font-semibold text-slate-500">1956 – 2026</span>
+        </div>
+        <h2 id="banner-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Ballon d'Or</h2>
+        <p id="banner-desc" class="text-xs sm:text-sm text-slate-500 mt-0.5">Click any year card below to inspect the full podium, runner-up, and 2nd runner-up.</p>
+      </div>
+      <div class="flex items-center gap-3 self-start sm:self-center bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200/70">
+        <div class="text-right">
+          <div class="text-[11px] font-medium text-slate-400 uppercase" id="lbl-showing">Showing</div>
+          <div class="text-sm font-extrabold text-slate-800" id="showing-count">71 / 71</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scrollable Grid of Every Single Year -->
+    <div id="editions-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+      <!-- Cards injected by JS -->
+    </div>
+
+    <!-- Empty Search State -->
+    <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-slate-200">
+      <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-800" id="empty-title">No edition found for that year</h3>
+      <p class="text-sm text-slate-500 mt-1" id="empty-subtitle">Try clearing the year filter or searching another year.</p>
+      <button id="empty-reset-btn" type="button" class="mt-4 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">Show All Years</button>
+    </div>
+  </main>
+
+  <!-- Detailed Modal View on Click -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true">
+    <div id="modal-panel" class="modal-animate relative w-full max-w-3xl rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden my-auto">
+      <!-- Modal Header -->
+      <div class="px-5 sm:px-7 py-4 sm:py-5 bg-gradient-to-r from-slate-50 via-white to-emerald-50/50 border-b border-slate-200 flex items-start justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="modal-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">2026</span>
+            <span id="modal-comp-name" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ballon d'Or</span>
+          </div>
+          <h3 id="modal-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">2026 Ballon d'Or</h3>
+        </div>
+        <button id="close-modal-btn" type="button" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-600 transition shrink-0" aria-label="Close">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="modal-body" class="p-5 sm:p-7 max-h-[78vh] overflow-y-auto space-y-5">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mt-10 border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-400">
+    <div class="max-w-6xl mx-auto px-4">
+      FootyFinder • Complete Historical Football Archive (1898–2026) • Official FIFA, UEFA, France Football & Domestic League Records
+    </div>
+  </footer>
+
+<script>
+/**
+ * FootyFinder — Complete Single-File Historical Football Archive
+ * Contains every single edition from inception through 2026 for all 14 competitions/awards,
+ * complete with multi-language entity & UI translation (EN, ES, FR, DE, IT, PT, ZH).
+ */
+
+// ============================================================================
+// 1. MULTI-LANGUAGE DICTIONARY (UI, COMPETITIONS, COUNTRIES, CLUBS, PLAYERS)
+// ============================================================================
+const LANGUAGES = [
+  { code: 'en', name: 'English', flag: '🇬🇧' },
+  { code: 'es', name: 'Español', flag: '🇪🇸' },
+  { code: 'fr', name: 'Français', flag: '🇫🇷' },
+  { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
+  { code: 'it', name: 'Italiano', flag: '🇮🇹' },
+  { code: 'pt', name: 'Português', flag: '🇵🇹' },
+  { code: 'zh', name: '中文', flag: '🇨🇳' }
+];
+
+const UI_STRINGS = {
+  en: {
+    archiveBadge: '1898–2026 Official Archive',
+    selectTournament: 'Select Competition or Award',
+    yearPlaceholder: 'Insert a year (e.g. 2024, 1998) or keep scrolling down...',
+    newest: 'Newest',
+    oldest: 'Oldest',
+    showing: 'Showing',
+    editions: 'Editions',
+    catIndividual: 'Individual Award',
+    catEuropean: 'European Club Cup',
+    catLeague: 'Domestic Top League',
+    catInternational: 'International & World Cup',
+    descIndividual: 'Click any year card below to view the Winner, Runner-Up, and 2nd Runner-Up.',
+    descClub: 'Click any season/year card below to view where it was held and the full tournament table.',
+    winner: 'Winner',
+    runnerUp: 'Runner-Up (2nd)',
+    secondRunnerUp: '2nd Runner-Up (3rd)',
+    heldAt: 'Held At / Host Venue',
+    finalScore: 'Final / Title Decider',
+    tournamentTable: 'Complete Tournament Table & Standings',
+    pos: 'Pos',
+    clubTeam: 'Club / Team',
+    played: 'P',
+    won: 'W',
+    drawn: 'D',
+    lost: 'L',
+    gd: 'GD',
+    pts: 'Pts',
+    pointsGoals: 'Points / Goals',
+    cancelledNote: 'Award Cancelled (COVID-19 Pandemic)',
+    noResults: 'No edition found for that year',
+    noResultsSub: 'Try clearing the year filter or searching another year.',
+    showAll: 'Show All Years',
+    clickForDetails: 'Click for podium & details',
+    clickForTable: 'Click for venue & full table'
+  },
+  es: {
+    archiveBadge: 'Archivo Oficial 1898–2026',
+    selectTournament: 'Seleccionar Competición o Premio',
+    yearPlaceholder: 'Inserta un año (ej. 2024, 1998) o sigue bajando...',
+    newest: 'Más reciente',
+    oldest: 'Más antiguo',
+    showing: 'Mostrando',
+    editions: 'Ediciones',
+    catIndividual: 'Premio Individual',
+    catEuropean: 'Copa Europea de Clubes',
+    catLeague: 'Liga Nacional',
+    catInternational: 'Selecciones y Mundial',
+    descIndividual: 'Haz clic en cualquier año para ver al Ganador, Segundo y Tercer puesto.',
+    descClub: 'Haz clic en cualquier temporada/año para ver la sede y la tabla completa del torneo.',
+    winner: 'Ganador',
+    runnerUp: 'Subcampeón (2.º)',
+    secondRunnerUp: 'Tercer Puesto (3.º)',
+    heldAt: 'Sede / Estadio',
+    finalScore: 'Final / Definición',
+    tournamentTable: 'Tabla Completa del Torneo',
+    pos: 'Pos',
+    clubTeam: 'Club / Selección',
+    played: 'PJ',
+    won: 'G',
+    drawn: 'E',
+    lost: 'P',
+    gd: 'DG',
+    pts: 'Pts',
+    pointsGoals: 'Puntos / Goles',
+    cancelledNote: 'Premio Cancelado (Pandemia COVID-19)',
+    noResults: 'No se encontró edición para ese año',
+    noResultsSub: 'Intenta borrar el filtro de año o buscar otro.',
+    showAll: 'Mostrar Todos los Años',
+    clickForDetails: 'Clic para podio y detalles',
+    clickForTable: 'Clic para sede y tabla completa'
+  },
+  fr: {
+    archiveBadge: 'Archives Officielles 1898–2026',
+    selectTournament: 'Choisir une Compétition ou un Prix',
+    yearPlaceholder: 'Entrez une année (ex. 2024, 1998) ou faites défiler...',
+    newest: 'Plus récent',
+    oldest: 'Plus ancien',
+    showing: 'Affichage',
+    editions: 'Éditions',
+    catIndividual: 'Récompense Individuelle',
+    catEuropean: 'Coupe d’Europe des Clubs',
+    catLeague: 'Championnat National',
+    catInternational: 'Tournoi International & Mondial',
+    descIndividual: 'Cliquez sur une année pour voir le Vainqueur, le 2e et le 3e du podium.',
+    descClub: 'Cliquez sur une saison/année pour voir le lieu et le classement complet.',
+    winner: 'Vainqueur',
+    runnerUp: 'Deuxième (2e)',
+    secondRunnerUp: 'Troisième (3e)',
+    heldAt: 'Lieu / Stade Hôte',
+    finalScore: 'Finale / Résultat Décisif',
+    tournamentTable: 'Classement Complet du Tournoi',
+    pos: 'Pos',
+    clubTeam: 'Club / Équipe',
+    played: 'MJ',
+    won: 'G',
+    drawn: 'N',
+    lost: 'P',
+    gd: 'DB',
+    pts: 'Pts',
+    pointsGoals: 'Points / Buts',
+    cancelledNote: 'Prix Annulé (Pandémie de COVID-19)',
+    noResults: 'Aucune édition trouvée pour cette année',
+    noResultsSub: 'Effacez le filtre ou essayez une autre année.',
+    showAll: 'Afficher Toutes les Années',
+    clickForDetails: 'Cliquer pour le podium',
+    clickForTable: 'Cliquer pour le lieu et le tableau'
+  },
+  de: {
+    archiveBadge: 'Offizielles Archiv 1898–2026',
+    selectTournament: 'Wettbewerb oder Auszeichnung wählen',
+    yearPlaceholder: 'Jahr eingeben (z. B. 2024, 1998) oder weiter scrollen...',
+    newest: 'Neueste',
+    oldest: 'Älteste',
+    showing: 'Anzeige',
+    editions: 'Ausgaben',
+    catIndividual: 'Einzelauszeichnung',
+    catEuropean: 'Europapokal',
+    catLeague: 'Nationale Top-Liga',
+    catInternational: 'Länderspiel- & Weltturnier',
+    descIndividual: 'Klicken Sie auf ein Jahr für Gewinner, Zweit- und Drittplatzierten.',
+    descClub: 'Klicken Sie auf eine Saison/ein Jahr für Austragungsort und Gesamttabelle.',
+    winner: 'Sieger',
+    runnerUp: 'Zweiter (2.)',
+    secondRunnerUp: 'Dritter (3.)',
+    heldAt: 'Austragungsort / Stadion',
+    finalScore: 'Finale / Entscheidung',
+    tournamentTable: 'Komplette Turniertabelle',
+    pos: 'Pl.',
+    clubTeam: 'Verein / Team',
+    played: 'Sp',
+    won: 'S',
+    drawn: 'U',
+    lost: 'N',
+    gd: 'TD',
+    pts: 'Pkt',
+    pointsGoals: 'Punkte / Tore',
+    cancelledNote: 'Auszeichnung abgesagt (COVID-19-Pandemie)',
+    noResults: 'Keine Ausgabe für dieses Jahr gefunden',
+    noResultsSub: 'Löschen Sie den Jahresfilter oder suchen Sie ein anderes Jahr.',
+    showAll: 'Alle Jahre anzeigen',
+    clickForDetails: 'Klicken für Podium & Details',
+    clickForTable: 'Klicken für Ort & Tabelle'
+  },
+  it: {
+    archiveBadge: 'Archivio Ufficiale 1898–2026',
+    selectTournament: 'Seleziona Competizione o Premio',
+    yearPlaceholder: 'Inserisci un anno (es. 2024, 1998) o scorri verso il basso...',
+    newest: 'Più recente',
+    oldest: 'Più vecchio',
+    showing: 'Visualizzati',
+    editions: 'Edizioni',
+    catIndividual: 'Premio Individuale',
+    catEuropean: 'Coppa Europea per Club',
+    catLeague: 'Campionato Nazionale',
+    catInternational: 'Torneo Internazionale e Mondiale',
+    descIndividual: 'Clicca su un anno per vedere Vincitore, Secondo e Terzo classificato.',
+    descClub: 'Clicca su una stagione/anno per vedere la sede e la classifica completa.',
+    winner: 'Vincitore',
+    runnerUp: 'Secondo (2°)',
+    secondRunnerUp: 'Terzo (3°)',
+    heldAt: 'Sede / Stadio',
+    finalScore: 'Finale / Esito',
+    tournamentTable: 'Classifica Completa del Torneo',
+    pos: 'Pos',
+    clubTeam: 'Club / Squadra',
+    played: 'PG',
+    won: 'V',
+    drawn: 'N',
+    lost: 'P',
+    gd: 'DR',
+    pts: 'Pt',
+    pointsGoals: 'Punti / Gol',
+    cancelledNote: 'Premio Annullato (Pandemia COVID-19)',
+    noResults: 'Nessuna edizione trovata per questo anno',
+    noResultsSub: 'Prova a cancellare il filtro anno o cercane un altro.',
+    showAll: 'Mostra Tutti gli Anni',
+    clickForDetails: 'Clicca per podio e dettagli',
+    clickForTable: 'Clicca per sede e classifica'
+  },
+  pt: {
+    archiveBadge: 'Arquivo Oficial 1898–2026',
+    selectTournament: 'Selecionar Competição ou Prêmio',
+    yearPlaceholder: 'Insira um ano (ex. 2024, 1998) ou continue rolando...',
+    newest: 'Mais recente',
+    oldest: 'Mais antigo',
+    showing: 'Exibindo',
+    editions: 'Edições',
+    catIndividual: 'Prêmio Individual',
+    catEuropean: 'Copa Europeia de Clubes',
+    catLeague: 'Liga Nacional',
+    catInternational: 'Torneio Internacional e Mundial',
+    descIndividual: 'Clique em qualquer ano para ver o Vencedor, 2º e 3º colocados.',
+    descClub: 'Clique em qualquer temporada/ano para ver o local e a tabela completa.',
+    winner: 'Vencedor',
+    runnerUp: 'Vice-campeão (2º)',
+    secondRunnerUp: '3º Colocado (3º)',
+    heldAt: 'Local / Estádio',
+    finalScore: 'Final / Decisão',
+    tournamentTable: 'Tabela Completa do Torneio',
+    pos: 'Pos',
+    clubTeam: 'Clube / Seleção',
+    played: 'J',
+    won: 'V',
+    drawn: 'E',
+    lost: 'D',
+    gd: 'SG',
+    pts: 'Pts',
+    pointsGoals: 'Pontos / Gols',
+    cancelledNote: 'Prêmio Cancelado (Pandemia de COVID-19)',
+    noResults: 'Nenhuma edição encontrada para este ano',
+    noResultsSub: 'Limpe o filtro de ano ou pesquise outro ano.',
+    showAll: 'Mostrar Todos os Anos',
+    clickForDetails: 'Clique para pódio e detalhes',
+    clickForTable: 'Clique para local e tabela'
+  },
+  zh: {
+    archiveBadge: '1898–2026 官方历史档案馆',
+    selectTournament: '选择赛事或个人奖项',
+    yearPlaceholder: '输入年份（如 2024、1998）或直接向下滚动浏览...',
+    newest: '最新年份',
+    oldest: '最早年份',
+    showing: '当前显示',
+    editions: '届',
+    catIndividual: '个人荣誉奖项',
+    catEuropean: '欧洲俱乐部杯赛',
+    catLeague: '欧洲顶级联赛',
+    catInternational: '国家队与世俱杯大赛',
+    descIndividual: '点击任意年份卡片，查看冠军、亚军和季军完整领奖台详情。',
+    descClub: '点击任意赛季/年份卡片，查看举办地点及完整赛事积分榜。',
+    winner: '冠军 / 得主',
+    runnerUp: '亚军 (第2名)',
+    secondRunnerUp: '季军 (第3名)',
+    heldAt: '举办地 / 决赛球场',
+    finalScore: '决赛比分 / 夺冠详情',
+    tournamentTable: '完整赛事积分榜与排名',
+    pos: '排名',
+    clubTeam: '俱乐部 / 球队',
+    played: '赛',
+    won: '胜',
+    drawn: '平',
+    lost: '负',
+    gd: '净胜球',
+    pts: '积分',
+    pointsGoals: '得分 / 进球数',
+    cancelledNote: '奖项取消（新冠疫情原因）',
+    noResults: '未找到该年份的赛事记录',
+    noResultsSub: '请清空年份搜索框或尝试输入其他年份。',
+    showAll: '显示全部年份',
+    clickForDetails: '点击查看前三名领奖台详情',
+    clickForTable: '点击查看举办地与完整积分榜'
+  }
+};
+
+// Competition Titles across all 7 languages
+const COMP_TRANSLATIONS = {
+  ballon_dor: {
+    en: "Ballon d'Or", es: "Balón de Oro", fr: "Ballon d'Or", de: "Ballon d'Or", it: "Pallone d'Oro", pt: "Bola de Ouro", zh: "金球奖 (Ballon d'Or)"
+  },
+  golden_boot: {
+    en: "European Golden Shoe (Golden Boot)", es: "Bota de Oro Europea", fr: "Soulier d'Or Européen", de: "Goldener Schuh (Europa)", it: "Scarpa d'Oro Europea", pt: "Bota de Ouro Europeia", zh: "欧洲金靴奖 (Golden Boot)"
+  },
+  ucl: {
+    en: "UEFA Champions League", es: "Liga de Campeones de la UEFA", fr: "Ligue des Champions de l'UEFA", de: "UEFA Champions League", it: "UEFA Champions League", pt: "Liga dos Campeões da UEFA", zh: "欧洲冠军联赛 (欧冠)"
+  },
+  uel: {
+    en: "UEFA Europa League", es: "Liga Europa de la UEFA", fr: "Ligue Europa de l'UEFA", de: "UEFA Europa League", it: "UEFA Europa League", pt: "Liga Europa da UEFA", zh: "欧足联欧洲联赛 (欧联杯)"
+  },
+  uecl: {
+    en: "UEFA Conference League", es: "Liga Conferencia de la UEFA", fr: "Ligue Conférence de l'UEFA", de: "UEFA Conference League", it: "UEFA Conference League", pt: "Liga Conferência da UEFA", zh: "欧足联欧洲协会联赛 (欧协联)"
+  },
+  epl: {
+    en: "Premier League", es: "Premier League (Inglaterra)", fr: "Premier League (Angleterre)", de: "Premier League (England)", it: "Premier League (Inghilterra)", pt: "Premier League (Inglaterra)", zh: "英格兰足球超级联赛 (英超)"
+  },
+  laliga: {
+    en: "La Liga", es: "LaLiga (España)", fr: "LaLiga (Espagne)", de: "La Liga (Spanien)", it: "La Liga (Spagna)", pt: "La Liga (Espanha)", zh: "西班牙足球甲级联赛 (西甲)"
+  },
+  ligue1: {
+    en: "Ligue 1", es: "Ligue 1 (Francia)", fr: "Ligue 1 (France)", de: "Ligue 1 (Frankreich)", it: "Ligue 1 (Francia)", pt: "Ligue 1 (França)", zh: "法国足球甲级联赛 (法甲)"
+  },
+  seriea: {
+    en: "Serie A", es: "Serie A (Italia)", fr: "Serie A (Italie)", de: "Serie A (Italien)", it: "Serie A (Italia)", pt: "Serie A (Itália)", zh: "意大利足球甲级联赛 (意甲)"
+  },
+  bundesliga: {
+    en: "Bundesliga", es: "Bundesliga (Alemania)", fr: "Bundesliga (Allemagne)", de: "Bundesliga (Deutschland)", it: "Bundesliga (Germania)", pt: "Bundesliga (Alemanha)", zh: "德国足球甲级联赛 (德甲)"
+  },
+  world_cup: {
+    en: "FIFA World Cup", es: "Copa Mundial de la FIFA", fr: "Coupe du Monde de la FIFA", de: "FIFA-Weltmeisterschaft", it: "Campionato Mondiale FIFA", pt: "Copa do Mundo FIFA", zh: "国际足联世界杯"
+  },
+  euros: {
+    en: "UEFA European Championship (Euros)", es: "Eurocopa de la UEFA", fr: "Championnat d'Europe (Euro)", de: "UEFA-Europameisterschaft (EM)", it: "Campionato Europeo UEFA (Euro)", pt: "Campeonato Europeu (Euro)", zh: "欧洲足球锦标赛 (欧洲杯)"
+  },
+  copa_america: {
+    en: "CONMEBOL Copa América", es: "Copa América", fr: "Copa América", de: "Copa América", it: "Copa América", pt: "Copa América", zh: "美洲杯足球赛"
+  },
+  club_wc: {
+    en: "FIFA Club World Cup", es: "Copa Mundial de Clubes de la FIFA", fr: "Coupe du Monde des Clubs FIFA", de: "FIFA-Klub-Weltmeisterschaft", it: "Coppa del Mondo per Club FIFA", pt: "Copa do Mundo de Clubes FIFA", zh: "国际足联俱乐部世界杯 (世俱杯)"
+  }
+};
+
+// Comprehensive Entity Translation Dictionary (Clubs, National Teams, Players, Countries, Venues)
+const ENTITY_DICT = {
+  // Countries & National Teams
+  "England": { es: "Inglaterra", fr: "Angleterre", de: "England", it: "Inghilterra", pt: "Inglaterra", zh: "英格兰" },
+  "Spain": { es: "España", fr: "Espagne", de: "Spanien", it: "Spagna", pt: "Espanha", zh: "西班牙" },
+  "France": { es: "Francia", fr: "France", de: "Frankreich", it: "Francia", pt: "França", zh: "法国" },
+  "Germany": { es: "Alemania", fr: "Allemagne", de: "Deutschland", it: "Germania", pt: "Alemanha", zh: "德国" },
+  "West Germany": { es: "Alemania Occidental", fr: "Allemagne de l'Ouest", de: "Westdeutschland", it: "Germania Ovest", pt: "Alemanha Ocidental", zh: "联邦德国" },
+  "Italy": { es: "Italia", fr: "Italie", de: "Italien", it: "Italia", pt: "Itália", zh: "意大利" },
+  "Portugal": { es: "Portugal", fr: "Portugal", de: "Portugal", it: "Portogallo", pt: "Portugal", zh: "葡萄牙" },
+  "Brazil": { es: "Brasil", fr: "Brésil", de: "Brasilien", it: "Brasile", pt: "Brasil", zh: "巴西" },
+  "Argentina": { es: "Argentina", fr: "Argentine", de: "Argentinien", it: "Argentina", pt: "Argentina", zh: "阿根廷" },
+  "Uruguay": { es: "Uruguay", fr: "Uruguay", de: "Uruguay", it: "Uruguay", pt: "Uruguai", zh: "乌拉圭" },
+  "Netherlands": { es: "Países Bajos", fr: "Pays-Bas", de: "Niederlande", it: "Paesi Bassi", pt: "Países Baixos", zh: "荷兰" },
+  "Croatia": { es: "Croacia", fr: "Croatie", de: "Kroatien", it: "Croazia", pt: "Croácia", zh: "克罗地亚" },
+  "Belgium": { es: "Bélgica", fr: "Belgique", de: "Belgien", it: "Belgio", pt: "Bélgica", zh: "比利时" },
+  "Sweden": { es: "Suecia", fr: "Suède", de: "Schweden", it: "Svezia", pt: "Suécia", zh: "瑞典" },
+  "Hungary": { es: "Hungría", fr: "Hongrie", de: "Ungarn", it: "Ungheria", pt: "Hungria", zh: "匈牙利" },
+  "Czechoslovakia": { es: "Checoslovaquia", fr: "Tchécoslovaquie", de: "Tschechoslowakei", it: "Cecoslovacchia", pt: "Checoslováquia", zh: "捷克斯洛伐克" },
+  "Soviet Union": { es: "Unión Soviética", fr: "Union soviétique", de: "Sowjetunion", it: "Unione Sovietica", pt: "União Soviética", zh: "苏联" },
+  "Denmark": { es: "Dinamarca", fr: "Danemark", de: "Dänemark", it: "Danimarca", pt: "Dinamarca", zh: "丹麦" },
+  "Greece": { es: "Grecia", fr: "Grèce", de: "Griechenland", it: "Grecia", pt: "Grécia", zh: "希腊" },
+  "Chile": { es: "Chile", fr: "Chili", de: "Chile", it: "Cile", pt: "Chile", zh: "智利" },
+  "Colombia": { es: "Colombia", fr: "Colombie", de: "Kolumbien", it: "Colombia", pt: "Colômbia", zh: "哥伦比亚" },
+  "Peru": { es: "Perú", fr: "Pérou", de: "Peru", it: "Perù", pt: "Peru", zh: "秘鲁" },
+  "Paraguay": { es: "Paraguay", fr: "Paraguay", de: "Paraguay", it: "Paraguay", pt: "Paraguai", zh: "巴拉圭" },
+  "Bolivia": { es: "Bolivia", fr: "Bolivie", de: "Bolivien", it: "Bolivia", pt: "Bolívia", zh: "玻利维亚" },
+  "United States": { es: "Estados Unidos", fr: "États-Unis", de: "Vereinigte Staaten", it: "Stati Uniti", pt: "Estados Unidos", zh: "美国" },
+  "Canada": { es: "Canadá", fr: "Canada", de: "Kanada", it: "Canada", pt: "Canadá", zh: "加拿大" },
+  "Mexico": { es: "México", fr: "Mexique", de: "Mexiko", it: "Messico", pt: "México", zh: "墨西哥" },
+  "Japan": { es: "Japón", fr: "Japon", de: "Japan", it: "Giappone", pt: "Japão", zh: "日本" },
+  "South Korea": { es: "Corea del Sur", fr: "Corée du Sud", de: "Südkorea", it: "Corea del Sud", pt: "Coreia do Sul", zh: "韩国" },
+  "Qatar": { es: "Catar", fr: "Qatar", de: "Katar", it: "Qatar", pt: "Catar", zh: "卡塔尔" },
+  "Russia": { es: "Rusia", fr: "Russie", de: "Russland", it: "Russia", pt: "Rússia", zh: "俄罗斯" },
+  "South Africa": { es: "Sudáfrica", fr: "Afrique du Sud", de: "Südafrika", it: "Sudafrica", pt: "África do Sul", zh: "南非" },
+  "Switzerland": { es: "Suiza", fr: "Suisse", de: "Schweiz", it: "Svizzera", pt: "Suíça", zh: "瑞士" },
+  "Austria": { es: "Austria", fr: "Autriche", de: "Österreich", it: "Austria", pt: "Áustria", zh: "奥地利" },
+  "Poland": { es: "Polonia", fr: "Pologne", de: "Polen", it: "Polonia", pt: "Polônia", zh: "波兰" },
+  "Ukraine": { es: "Ucrania", fr: "Ukraine", de: "Ukraine", it: "Ucraina", pt: "Ucrânia", zh: "乌克兰" },
+  "Norway": { es: "Noruega", fr: "Norvège", de: "Norwegen", it: "Norvegia", pt: "Noruega", zh: "挪威" },
+  "Scotland": { es: "Escocia", fr: "Écosse", de: "Schottland", it: "Scozia", pt: "Escócia", zh: "苏格兰" },
+  "Northern Ireland": { es: "Irlanda del Norte", fr: "Irlande du Nord", de: "Nordirland", it: "Irlanda del Nord", pt: "Irlanda do Norte", zh: "北爱尔兰" },
+  "Wales": { es: "Gales", fr: "Pays de Galles", de: "Wales", it: "Galles", pt: "País de Gales", zh: "威尔士" },
+  "Liberia": { es: "Liberia", fr: "Libéria", de: "Liberia", it: "Liberia", pt: "Libéria", zh: "利比里亚" },
+  "Bulgaria": { es: "Bulgaria", fr: "Bulgarie", de: "Bulgarien", it: "Bulgaria", pt: "Bulgária", zh: "保加利亚" },
+  "Romania": { es: "Rumania", fr: "Roumanie", de: "Rumänien", it: "Romania", pt: "Romênia", zh: "罗马尼亚" },
+  "Turkey": { es: "Turquía", fr: "Turquie", de: "Türkei", it: "Turchia", pt: "Turquia", zh: "土耳其" },
+  "Morocco": { es: "Marruecos", fr: "Maroc", de: "Marokko", it: "Marocco", pt: "Marrocos", zh: "摩洛哥" },
+  "Saudi Arabia": { es: "Arabia Saudita", fr: "Arabie saoudite", de: "Saudi-Arabien", it: "Arabia Saudita", pt: "Arábia Saudita", zh: "沙特阿拉伯" },
+  "United Arab Emirates": { es: "Emiratos Árabes Unidos", fr: "Émirats arabes unis", de: "Vereinigte Arabische Emirate", it: "Emirati Arabi Uniti", pt: "Emirados Árabes Unidos", zh: "阿联酋" },
+  "Yugoslavia": { es: "Yugoslavia", fr: "Yougoslavie", de: "Jugoslawien", it: "Jugoslavia", pt: "Iugoslávia", zh: "南斯拉夫" },
+  "Egypt": { es: "Egipto", fr: "Égypte", de: "Ägypten", it: "Egitto", pt: "Egito", zh: "埃及" },
+  "Ecuador": { es: "Ecuador", fr: "Équateur", de: "Ecuador", it: "Ecuador", pt: "Equador", zh: "厄瓜多尔" },
+  "Venezuela": { es: "Venezuela", fr: "Venezuela", de: "Venezuela", it: "Venezuela", pt: "Venezuela", zh: "委内瑞拉" },
+  "USA / Canada / Mexico": { es: "EE. UU. / Canadá / México", fr: "États-Unis / Canada / Mexique", de: "USA / Kanada / Mexiko", it: "USA / Canada / Messico", pt: "EUA / Canadá / México", zh: "美国 / 加拿大 / 墨西哥" },
+  "Japan / South Korea": { es: "Japón / Corea del Sur", fr: "Japon / Corée du Sud", de: "Japan / Südkorea", it: "Giappone / Corea del Sud", pt: "Japão / Coreia do Sul", zh: "日本 / 韩国" },
+  "Austria / Switzerland": { es: "Austria / Suiza", fr: "Autriche / Suisse", de: "Österreich / Schweiz", it: "Austria / Svizzera", pt: "Áustria / Suíça", zh: "奥地利 / 瑞士" },
+  "Poland / Ukraine": { es: "Polonia / Ucrania", fr: "Pologne / Ukraine", de: "Polen / Ukraine", it: "Polonia / Ucraina", pt: "Polônia / Ucrânia", zh: "波兰 / 乌克兰" },
+  "Belgium / Netherlands": { es: "Bélgica / Países Bajos", fr: "Belgique / Pays-Bas", de: "Belgien / Niederlande", it: "Belgio / Paesi Bassi", pt: "Bélgica / Países Baixos", zh: "比利时 / 荷兰" },
+  "Pan-European (11 Cities)": { es: "Paneuropea (11 ciudades)", fr: "Paneuropéen (11 villes)", de: "Paneuropäisch (11 Städte)", it: "Paneuropeo (11 città)", pt: "Pan-europeu (11 cidades)", zh: "泛欧11座城市联合举办" },
+
+  // Major Clubs
+  "Real Madrid": { es: "Real Madrid", fr: "Real Madrid", de: "Real Madrid", it: "Real Madrid", pt: "Real Madrid", zh: "皇家马德里" },
+  "FC Barcelona": { es: "FC Barcelona", fr: "FC Barcelone", de: "FC Barcelona", it: "FC Barcellona", pt: "FC Barcelona", zh: "巴塞罗那" },
+  "Barcelona": { es: "Barcelona", fr: "Barcelone", de: "Barcelona", it: "Barcellona", pt: "Barcelona", zh: "巴塞罗那" },
+  "Atlético Madrid": { es: "Atlético de Madrid", fr: "Atlético de Madrid", de: "Atlético Madrid", it: "Atlético Madrid", pt: "Atlético de Madrid", zh: "马德里竞技" },
+  "Manchester City": { es: "Manchester City", fr: "Manchester City", de: "Manchester City", it: "Manchester City", pt: "Manchester City", zh: "曼彻斯特城 (曼城)" },
+  "Manchester United": { es: "Manchester United", fr: "Manchester United", de: "Manchester United", it: "Manchester United", pt: "Manchester United", zh: "曼彻斯特联 (曼联)" },
+  "Liverpool": { es: "Liverpool", fr: "Liverpool", de: "FC Liverpool", it: "Liverpool", pt: "Liverpool", zh: "利物浦" },
+  "Arsenal": { es: "Arsenal", fr: "Arsenal", de: "FC Arsenal", it: "Arsenal", pt: "Arsenal", zh: "阿森纳" },
+  "Chelsea": { es: "Chelsea", fr: "Chelsea", de: "FC Chelsea", it: "Chelsea", pt: "Chelsea", zh: "切尔西" },
+  "Tottenham Hotspur": { es: "Tottenham Hotspur", fr: "Tottenham Hotspur", de: "Tottenham Hotspur", it: "Tottenham Hotspur", pt: "Tottenham Hotspur", zh: "托特纳姆热刺" },
+  "Aston Villa": { es: "Aston Villa", fr: "Aston Villa", de: "Aston Villa", it: "Aston Villa", pt: "Aston Villa", zh: "阿斯顿维拉" },
+  "Leicester City": { es: "Leicester City", fr: "Leicester City", de: "Leicester City", it: "Leicester City", pt: "Leicester City", zh: "莱斯特城" },
+  "Blackburn Rovers": { es: "Blackburn Rovers", fr: "Blackburn Rovers", de: "Blackburn Rovers", it: "Blackburn Rovers", pt: "Blackburn Rovers", zh: "布莱克本流浪者" },
+  "Newcastle United": { es: "Newcastle United", fr: "Newcastle United", de: "Newcastle United", it: "Newcastle United", pt: "Newcastle United", zh: "纽卡斯尔联" },
+  "Nottingham Forest": { es: "Nottingham Forest", fr: "Nottingham Forest", de: "Nottingham Forest", it: "Nottingham Forest", pt: "Nottingham Forest", zh: "诺丁汉森林" },
+  "West Ham United": { es: "West Ham United", fr: "West Ham United", de: "West Ham United", it: "West Ham United", pt: "West Ham United", zh: "西汉姆联" },
+  "Crystal Palace": { es: "Crystal Palace", fr: "Crystal Palace", de: "Crystal Palace", it: "Crystal Palace", pt: "Crystal Palace", zh: "水晶宫" },
+  "Bayern Munich": { es: "Bayern de Múnich", fr: "Bayern Munich", de: "FC Bayern München", it: "Bayern Monaco", pt: "Bayern de Munique", zh: "拜仁慕尼黑" },
+  "Borussia Dortmund": { es: "Borussia Dortmund", fr: "Borussia Dortmund", de: "Borussia Dortmund", it: "Borussia Dortmund", pt: "Borussia Dortmund", zh: "多特蒙德" },
+  "Bayer Leverkusen": { es: "Bayer Leverkusen", fr: "Bayer Leverkusen", de: "Bayer 04 Leverkusen", it: "Bayer Leverkusen", pt: "Bayer Leverkusen", zh: "勒沃库森" },
+  "Hamburger SV": { es: "Hamburgo SV", fr: "Hambourg SV", de: "Hamburger SV", it: "Amburgo", pt: "Hamburgo", zh: "汉堡" },
+  "Werder Bremen": { es: "Werder Bremen", fr: "Werder Brême", de: "Werder Bremen", it: "Werder Brema", pt: "Werder Bremen", zh: "云达不莱梅" },
+  "Borussia Mönchengladbach": { es: "Borussia Mönchengladbach", fr: "Borussia Mönchengladbach", de: "Borussia Mönchengladbach", it: "Borussia Mönchengladbach", pt: "Borussia Mönchengladbach", zh: "门兴格拉德巴赫" },
+  "VfB Stuttgart": { es: "VfB Stuttgart", fr: "VfB Stuttgart", de: "VfB Stuttgart", it: "Stoccarda", pt: "VfB Stuttgart", zh: "斯图加特" },
+  "1. FC Köln": { es: "1. FC Colonia", fr: "1. FC Cologne", de: "1. FC Köln", it: "Colonia", pt: "1. FC Colônia", zh: "科隆" },
+  "1. FC Kaiserslautern": { es: "1. FC Kaiserslautern", fr: "1. FC Kaiserslautern", de: "1. FC Kaiserslautern", it: "Kaiserslautern", pt: "1. FC Kaiserslautern", zh: "凯泽斯劳滕" },
+  "VfL Wolfsburg": { es: "VfL Wolfsburgo", fr: "VfL Wolfsburg", de: "VfL Wolfsburg", it: "Wolfsburg", pt: "VfL Wolfsburg", zh: "沃尔夫斯堡" },
+  "Eintracht Frankfurt": { es: "Eintracht Fráncfort", fr: "Eintracht Francfort", de: "Eintracht Frankfurt", it: "Eintracht Francoforte", pt: "Eintracht Frankfurt", zh: "法兰克福" },
+  "Juventus": { es: "Juventus", fr: "Juventus", de: "Juventus Turin", it: "Juventus", pt: "Juventus", zh: "尤文图斯" },
+  "Inter Milan": { es: "Inter de Milán", fr: "Inter Milan", de: "Inter Mailand", it: "Inter", pt: "Inter de Milão", zh: "国际米兰" },
+  "AC Milan": { es: "AC Milan", fr: "AC Milan", de: "AC Mailand", it: "Milan", pt: "AC Milan", zh: "AC米兰" },
+  "Napoli": { es: "Nápoles", fr: "Naples", de: "SSC Neapel", it: "Napoli", pt: "Napoli", zh: "那不勒斯" },
+  "AS Roma": { es: "AS Roma", fr: "AS Rome", de: "AS Rom", it: "Roma", pt: "AS Roma", zh: "罗马" },
+  "Lazio": { es: "Lazio", fr: "Lazio", de: "Lazio Rom", it: "Lazio", pt: "Lazio", zh: "拉齐奥" },
+  "Fiorentina": { es: "Fiorentina", fr: "Fiorentina", de: "AC Florenz", it: "Fiorentina", pt: "Fiorentina", zh: "佛罗伦萨" },
+  "Torino": { es: "Torino", fr: "Torino", de: "FC Turin", it: "Torino", pt: "Torino", zh: "都灵" },
+  "Bologna": { es: "Bolonia", fr: "Bologne", de: "FC Bologna", it: "Bologna", pt: "Bologna", zh: "博洛尼亚" },
+  "Genoa": { es: "Génova", fr: "Genoa", de: "CFC Genua", it: "Genoa", pt: "Genoa", zh: "热那亚" },
+  "Sampdoria": { es: "Sampdoria", fr: "Sampdoria", de: "Sampdoria Genua", it: "Sampdoria", pt: "Sampdoria", zh: "桑普多利亚" },
+  "Atalanta": { es: "Atalanta", fr: "Atalanta", de: "Atalanta Bergamo", it: "Atalanta", pt: "Atalanta", zh: "亚特兰大" },
+  "Parma": { es: "Parma", fr: "Parme", de: "Parma Calcio", it: "Parma", pt: "Parma", zh: "帕尔马" },
+  "Paris Saint-Germain": { es: "París Saint-Germain", fr: "Paris Saint-Germain", de: "Paris Saint-Germain", it: "Paris Saint-Germain", pt: "Paris Saint-Germain", zh: "巴黎圣日耳曼" },
+  "Marseille": { es: "Marsella", fr: "Olympique de Marseille", de: "Olympique Marseille", it: "Marsiglia", pt: "Olympique de Marselha", zh: "马赛" },
+  "Lyon": { es: "Lyon", fr: "Olympique Lyonnais", de: "Olympique Lyon", it: "Lione", pt: "Lyon", zh: "里昂" },
+  "AS Monaco": { es: "AS Mónaco", fr: "AS Monaco", de: "AS Monaco", it: "Monaco", pt: "AS Monaco", zh: "摩纳哥" },
+  "Saint-Étienne": { es: "Saint-Étienne", fr: "AS Saint-Étienne", de: "AS Saint-Étienne", it: "Saint-Étienne", pt: "Saint-Étienne", zh: "圣埃蒂安" },
+  "Nantes": { es: "Nantes", fr: "FC Nantes", de: "FC Nantes", it: "Nantes", pt: "Nantes", zh: "南特" },
+  "Bordeaux": { es: "Burdeos", fr: "Girondins de Bordeaux", de: "Girondins Bordeaux", it: "Bordeaux", pt: "Bordeaux", zh: "波尔多" },
+  "Lille": { es: "Lille", fr: "LOSC Lille", de: "OSC Lille", it: "Lille", pt: "Lille", zh: "里尔" },
+  "Reims": { es: "Reims", fr: "Stade de Reims", de: "Stade Reims", it: "Reims", pt: "Reims", zh: "兰斯" },
+  "Nice": { es: "Niza", fr: "OGC Nice", de: "OGC Nizza", it: "Nizza", pt: "Nice", zh: "尼斯" },
+  "Lens": { es: "Lens", fr: "RC Lens", de: "RC Lens", it: "Lens", pt: "Lens", zh: "朗斯" },
+  "Montpellier": { es: "Montpellier", fr: "Montpellier HSC", de: "HSC Montpellier", it: "Montpellier", pt: "Montpellier", zh: "蒙彼利埃" },
+  "Auxerre": { es: "Auxerre", fr: "AJ Auxerre", de: "AJ Auxerre", it: "Auxerre", pt: "Auxerre", zh: "欧塞尔" },
+  "Ajax": { es: "Ajax", fr: "Ajax Amsterdam", de: "Ajax Amsterdam", it: "Ajax", pt: "Ajax", zh: "阿贾克斯" },
+  "PSV Eindhoven": { es: "PSV Eindhoven", fr: "PSV Eindhoven", de: "PSV Eindhoven", it: "PSV Eindhoven", pt: "PSV Eindhoven", zh: "埃因霍温" },
+  "Feyenoord": { es: "Feyenoord", fr: "Feyenoord", de: "Feyenoord Rotterdam", it: "Feyenoord", pt: "Feyenoord", zh: "费耶诺德" },
+  "Benfica": { es: "Benfica", fr: "SL Benfica", de: "Benfica Lissabon", it: "Benfica", pt: "SL Benfica", zh: "本菲卡" },
+  "FC Porto": { es: "Oporto", fr: "FC Porto", de: "FC Porto", it: "Porto", pt: "FC Porto", zh: "波尔图" },
+  "Sporting CP": { es: "Sporting de Lisboa", fr: "Sporting CP", de: "Sporting Lissabon", it: "Sporting Lisbona", pt: "Sporting CP", zh: "葡萄牙体育" },
+  "Celtic": { es: "Celtic", fr: "Celtic Glasgow", de: "Celtic Glasgow", it: "Celtic", pt: "Celtic", zh: "凯尔特人" },
+  "Steaua București": { es: "Steaua de Bucarest", fr: "Steaua Bucarest", de: "Steaua Bukarest", it: "Steaua Bucarest", pt: "Steaua Bucareste", zh: "布加勒斯特星" },
+  "Red Star Belgrade": { es: "Estrella Roja", fr: "Étoile rouge de Belgrade", de: "Roter Stern Belgrad", it: "Stella Rossa", pt: "Estrela Vermelha", zh: "贝尔格莱德红星" },
+  "Sevilla": { es: "Sevilla", fr: "Séville FC", de: "FC Sevilla", it: "Siviglia", pt: "Sevilha", zh: "塞维利亚" },
+  "Valencia": { es: "Valencia", fr: "Valence CF", de: "FC Valencia", it: "Valencia", pt: "Valencia", zh: "瓦伦西亚" },
+  "Athletic Bilbao": { es: "Athletic Club", fr: "Athletic Bilbao", de: "Athletic Bilbao", it: "Athletic Bilbao", pt: "Athletic Bilbao", zh: "毕尔巴鄂竞技" },
+  "Real Sociedad": { es: "Real Sociedad", fr: "Real Sociedad", de: "Real Sociedad", it: "Real Sociedad", pt: "Real Sociedad", zh: "皇家社会" },
+  "Villarreal": { es: "Villarreal", fr: "Villarreal CF", de: "FC Villarreal", it: "Villarreal", pt: "Villarreal", zh: "比利亚雷亚尔" },
+  "Deportivo La Coruña": { es: "Deportivo de La Coruña", fr: "Deportivo La Corogne", de: "Deportivo La Coruña", it: "Deportivo La Coruña", pt: "Deportivo La Coruña", zh: "拉科鲁尼亚" },
+  "Real Betis": { es: "Real Betis", fr: "Real Betis", de: "Real Betis", it: "Real Betis", pt: "Real Betis", zh: "皇家贝蒂斯" },
+  "Rayo Vallecano": { es: "Rayo Vallecano", fr: "Rayo Vallecano", de: "Rayo Vallecano", it: "Rayo Vallecano", pt: "Rayo Vallecano", zh: "巴列卡诺" },
+  "Olympiacos": { es: "Olympiacos", fr: "Olympiakos", de: "Olympiakos Piräus", it: "Olympiacos", pt: "Olympiacos", zh: "奥林匹亚科斯" },
+  "Galatasaray": { es: "Galatasaray", fr: "Galatasaray", de: "Galatasaray Istanbul", it: "Galatasaray", pt: "Galatasaray", zh: "加拉塔萨雷" },
+  "Corinthians": { es: "Corinthians", fr: "Corinthians", de: "Corinthians São Paulo", it: "Corinthians", pt: "Corinthians", zh: "科林蒂安" },
+  "São Paulo": { es: "São Paulo", fr: "São Paulo FC", de: "FC São Paulo", it: "San Paolo", pt: "São Paulo", zh: "圣保罗" },
+  "Internacional": { es: "Internacional", fr: "SC Internacional", de: "SC Internacional", it: "Internacional", pt: "Internacional", zh: "巴西国际" },
+  "Flamengo": { es: "Flamengo", fr: "Flamengo", de: "Flamengo Rio de Janeiro", it: "Flamengo", pt: "Flamengo", zh: "弗拉门戈" },
+  "Fluminense": { es: "Fluminense", fr: "Fluminense", de: "Fluminense", it: "Fluminense", pt: "Fluminense", zh: "弗鲁米嫩塞" },
+  "Palmeiras": { es: "Palmeiras", fr: "Palmeiras", de: "Palmeiras", it: "Palmeiras", pt: "Palmeiras", zh: "帕尔梅拉斯" },
+  "Boca Juniors": { es: "Boca Juniors", fr: "Boca Juniors", de: "Boca Juniors", it: "Boca Juniors", pt: "Boca Juniors", zh: "博卡青年" },
+  "River Plate": { es: "River Plate", fr: "River Plate", de: "River Plate", it: "River Plate", pt: "River Plate", zh: "河床" },
+  "Al Hilal": { es: "Al-Hilal", fr: "Al-Hilal", de: "Al-Hilal", it: "Al-Hilal", pt: "Al-Hilal", zh: "利雅得新月" },
+  "Al Ahly": { es: "Al-Ahly", fr: "Al Ahly", de: "Al Ahly SC", it: "Al-Ahly", pt: "Al-Ahly", zh: "开罗国民" },
+  "Inter Miami": { es: "Inter Miami", fr: "Inter Miami", de: "Inter Miami", it: "Inter Miami", pt: "Inter Miami", zh: "迈阿密国际" },
+
+  // Iconic Players (Transliterations & Localized Names)
+  "Lionel Messi": { es: "Lionel Messi", fr: "Lionel Messi", de: "Lionel Messi", it: "Lionel Messi", pt: "Lionel Messi", zh: "利昂内尔·梅西" },
+  "Cristiano Ronaldo": { es: "Cristiano Ronaldo", fr: "Cristiano Ronaldo", de: "Cristiano Ronaldo", it: "Cristiano Ronaldo", pt: "Cristiano Ronaldo", zh: "克里斯蒂亚诺·罗纳尔多 (C罗)" },
+  "Harry Kane": { es: "Harry Kane", fr: "Harry Kane", de: "Harry Kane", it: "Harry Kane", pt: "Harry Kane", zh: "哈里·凯恩" },
+  "Kylian Mbappé": { es: "Kylian Mbappé", fr: "Kylian Mbappé", de: "Kylian Mbappé", it: "Kylian Mbappé", pt: "Kylian Mbappé", zh: "基利安·姆巴佩" },
+  "Lamine Yamal": { es: "Lamine Yamal", fr: "Lamine Yamal", de: "Lamine Yamal", it: "Lamine Yamal", pt: "Lamine Yamal", zh: "拉明·亚马尔" },
+  "Ousmane Dembélé": { es: "Ousmane Dembélé", fr: "Ousmane Dembélé", de: "Ousmane Dembélé", it: "Ousmane Dembélé", pt: "Ousmane Dembélé", zh: "奥斯曼·登贝莱" },
+  "Vitinha": { es: "Vitinha", fr: "Vitinha", de: "Vitinha", it: "Vitinha", pt: "Vitinha", zh: "维蒂尼亚" },
+  "Rodri": { es: "Rodri", fr: "Rodri", de: "Rodri", it: "Rodri", pt: "Rodri", zh: "罗德里" },
+  "Vinícius Júnior": { es: "Vinícius Júnior", fr: "Vinícius Júnior", de: "Vinícius Júnior", it: "Vinícius Júnior", pt: "Vinícius Júnior", zh: "维尼修斯" },
+  "Jude Bellingham": { es: "Jude Bellingham", fr: "Jude Bellingham", de: "Jude Bellingham", it: "Jude Bellingham", pt: "Jude Bellingham", zh: "裘德·贝林厄姆" },
+  "Erling Haaland": { es: "Erling Haaland", fr: "Erling Haaland", de: "Erling Haaland", it: "Erling Haaland", pt: "Erling Haaland", zh: "埃尔林·哈兰德" },
+  "Karim Benzema": { es: "Karim Benzema", fr: "Karim Benzema", de: "Karim Benzema", it: "Karim Benzema", pt: "Karim Benzema", zh: "卡里姆·本泽马" },
+  "Robert Lewandowski": { es: "Robert Lewandowski", fr: "Robert Lewandowski", de: "Robert Lewandowski", it: "Robert Lewandowski", pt: "Robert Lewandowski", zh: "罗伯特·莱万多夫斯基" },
+  "Mohamed Salah": { es: "Mohamed Salah", fr: "Mohamed Salah", de: "Mohamed Salah", it: "Mohamed Salah", pt: "Mohamed Salah", zh: "穆罕默德·萨拉赫" },
+  "Sadio Mané": { es: "Sadio Mané", fr: "Sadio Mané", de: "Sadio Mané", it: "Sadio Mané", pt: "Sadio Mané", zh: "萨迪奥·马内" },
+  "Kevin De Bruyne": { es: "Kevin De Bruyne", fr: "Kevin De Bruyne", de: "Kevin De Bruyne", it: "Kevin De Bruyne", pt: "Kevin De Bruyne", zh: "凯文·德布劳内" },
+  "Luka Modrić": { es: "Luka Modrić", fr: "Luka Modrić", de: "Luka Modrić", it: "Luka Modrić", pt: "Luka Modrić", zh: "卢卡·莫德里奇" },
+  "Antoine Griezmann": { es: "Antoine Griezmann", fr: "Antoine Griezmann", de: "Antoine Griezmann", it: "Antoine Griezmann", pt: "Antoine Griezmann", zh: "安托万·格列兹曼" },
+  "Neymar": { es: "Neymar", fr: "Neymar", de: "Neymar", it: "Neymar", pt: "Neymar", zh: "内马尔" },
+  "Jorginho": { es: "Jorginho", fr: "Jorginho", de: "Jorginho", it: "Jorginho", pt: "Jorginho", zh: "若日尼奥" },
+  "Virgil van Dijk": { es: "Virgil van Dijk", fr: "Virgil van Dijk", de: "Virgil van Dijk", it: "Virgil van Dijk", pt: "Virgil van Dijk", zh: "维吉尔·范戴克" },
+  "Manuel Neuer": { es: "Manuel Neuer", fr: "Manuel Neuer", de: "Manuel Neuer", it: "Manuel Neuer", pt: "Manuel Neuer", zh: "曼努埃尔·诺伊尔" },
+  "Franck Ribéry": { es: "Franck Ribéry", fr: "Franck Ribéry", de: "Franck Ribéry", it: "Franck Ribéry", pt: "Franck Ribéry", zh: "弗兰克·里贝里" },
+  "Andrés Iniesta": { es: "Andrés Iniesta", fr: "Andrés Iniesta", de: "Andrés Iniesta", it: "Andrés Iniesta", pt: "Andrés Iniesta", zh: "安德烈斯·伊涅斯塔" },
+  "Xavi": { es: "Xavi", fr: "Xavi", de: "Xavi", it: "Xavi", pt: "Xavi", zh: "哈维" },
+  "Kaká": { es: "Kaká", fr: "Kaká", de: "Kaká", it: "Kaká", pt: "Kaká", zh: "卡卡" },
+  "Fabio Cannavaro": { es: "Fabio Cannavaro", fr: "Fabio Cannavaro", de: "Fabio Cannavaro", it: "Fabio Cannavaro", pt: "Fabio Cannavaro", zh: "法比奥·卡纳瓦罗" },
+  "Gianluigi Buffon": { es: "Gianluigi Buffon", fr: "Gianluigi Buffon", de: "Gianluigi Buffon", it: "Gianluigi Buffon", pt: "Gianluigi Buffon", zh: "吉安路易吉·布冯" },
+  "Thierry Henry": { es: "Thierry Henry", fr: "Thierry Henry", de: "Thierry Henry", it: "Thierry Henry", pt: "Thierry Henry", zh: "蒂埃里·亨利" },
+  "Ronaldinho": { es: "Ronaldinho", fr: "Ronaldinho", de: "Ronaldinho", it: "Ronaldinho", pt: "Ronaldinho", zh: "罗纳尔迪尼奥 (小罗)" },
+  "Andriy Shevchenko": { es: "Andriy Shevchenko", fr: "Andriy Shevchenko", de: "Andrij Schewtschenko", it: "Andrij Ševčenko", pt: "Andriy Shevchenko", zh: "安德烈·舍甫琴科" },
+  "Deco": { es: "Deco", fr: "Deco", de: "Deco", it: "Deco", pt: "Deco", zh: "德科" },
+  "Pavel Nedvěd": { es: "Pavel Nedvěd", fr: "Pavel Nedvěd", de: "Pavel Nedvěd", it: "Pavel Nedvěd", pt: "Pavel Nedvěd", zh: "帕维尔·内德维德" },
+  "Paolo Maldini": { es: "Paolo Maldini", fr: "Paolo Maldini", de: "Paolo Maldini", it: "Paolo Maldini", pt: "Paolo Maldini", zh: "保罗·马尔蒂尼" },
+  "Ronaldo": { es: "Ronaldo", fr: "Ronaldo", de: "Ronaldo", it: "Ronaldo", pt: "Ronaldo", zh: "罗纳尔多 (大罗)" },
+  "Roberto Carlos": { es: "Roberto Carlos", fr: "Roberto Carlos", de: "Roberto Carlos", it: "Roberto Carlos", pt: "Roberto Carlos", zh: "罗伯托·卡洛斯" },
+  "Oliver Kahn": { es: "Oliver Kahn", fr: "Oliver Kahn", de: "Oliver Kahn", it: "Oliver Kahn", pt: "Oliver Kahn", zh: "奥利弗·卡恩" },
+  "Michael Owen": { es: "Michael Owen", fr: "Michael Owen", de: "Michael Owen", it: "Michael Owen", pt: "Michael Owen", zh: "迈克尔·欧文" },
+  "Raúl": { es: "Raúl", fr: "Raúl", de: "Raúl", it: "Raúl", pt: "Raúl", zh: "劳尔" },
+  "Luís Figo": { es: "Luís Figo", fr: "Luís Figo", de: "Luís Figo", it: "Luís Figo", pt: "Luís Figo", zh: "路易斯·菲戈" },
+  "Zinedine Zidane": { es: "Zinedine Zidane", fr: "Zinédine Zidane", de: "Zinédine Zidane", it: "Zinedine Zidane", pt: "Zinédine Zidane", zh: "齐内丁·齐达内" },
+  "Rivaldo": { es: "Rivaldo", fr: "Rivaldo", de: "Rivaldo", it: "Rivaldo", pt: "Rivaldo", zh: "里瓦尔多" },
+  "David Beckham": { es: "David Beckham", fr: "David Beckham", de: "David Beckham", it: "David Beckham", pt: "David Beckham", zh: "大卫·贝克汉姆" },
+  "Matthias Sammer": { es: "Matthias Sammer", fr: "Matthias Sammer", de: "Matthias Sammer", it: "Matthias Sammer", pt: "Matthias Sammer", zh: "马蒂亚斯·萨默尔" },
+  "George Weah": { es: "George Weah", fr: "George Weah", de: "George Weah", it: "George Weah", pt: "George Weah", zh: "乔治·维阿" },
+  "Jürgen Klinsmann": { es: "Jürgen Klinsmann", fr: "Jürgen Klinsmann", de: "Jürgen Klinsmann", it: "Jürgen Klinsmann", pt: "Jürgen Klinsmann", zh: "尤尔根·克林斯曼" },
+  "Hristo Stoichkov": { es: "Hristo Stoichkov", fr: "Hristo Stoitchkov", de: "Christo Stoitschkow", it: "Hristo Stoičkov", pt: "Hristo Stoichkov", zh: "赫里斯托·斯托伊奇科夫" },
+  "Roberto Baggio": { es: "Roberto Baggio", fr: "Roberto Baggio", de: "Roberto Baggio", it: "Roberto Baggio", pt: "Roberto Baggio", zh: "罗伯托·巴乔" },
+  "Marco van Basten": { es: "Marco van Basten", fr: "Marco van Basten", de: "Marco van Basten", it: "Marco van Basten", pt: "Marco van Basten", zh: "马尔科·范巴斯滕" },
+  "Lothar Matthäus": { es: "Lothar Matthäus", fr: "Lothar Matthäus", de: "Lothar Matthäus", it: "Lothar Matthäus", pt: "Lothar Matthäus", zh: "洛塔尔·马特乌斯" },
+  "Jean-Pierre Papin": { es: "Jean-Pierre Papin", fr: "Jean-Pierre Papin", de: "Jean-Pierre Papin", it: "Jean-Pierre Papin", pt: "Jean-Pierre Papin", zh: "让-皮埃尔·帕潘" },
+  "Ruud Gullit": { es: "Ruud Gullit", fr: "Ruud Gullit", de: "Ruud Gullit", it: "Ruud Gullit", pt: "Ruud Gullit", zh: "路德·古利特" },
+  "Michel Platini": { es: "Michel Platini", fr: "Michel Platini", de: "Michel Platini", it: "Michel Platini", pt: "Michel Platini", zh: "米歇尔·普拉蒂尼" },
+  "Paolo Rossi": { es: "Paolo Rossi", fr: "Paolo Rossi", de: "Paolo Rossi", it: "Paolo Rossi", pt: "Paolo Rossi", zh: "保罗·罗西" },
+  "Karl-Heinz Rummenigge": { es: "Karl-Heinz Rummenigge", fr: "Karl-Heinz Rummenigge", de: "Karl-Heinz Rummenigge", it: "Karl-Heinz Rummenigge", pt: "Karl-Heinz Rummenigge", zh: "卡尔-海因茨·鲁梅尼格" },
+  "Kevin Keegan": { es: "Kevin Keegan", fr: "Kevin Keegan", de: "Kevin Keegan", it: "Kevin Keegan", pt: "Kevin Keegan", zh: "凯文·基冈" },
+  "Allan Simonsen": { es: "Allan Simonsen", fr: "Allan Simonsen", de: "Allan Simonsen", it: "Allan Simonsen", pt: "Allan Simonsen", zh: "阿兰·西蒙森" },
+  "Franz Beckenbauer": { es: "Franz Beckenbauer", fr: "Franz Beckenbauer", de: "Franz Beckenbauer", it: "Franz Beckenbauer", pt: "Franz Beckenbauer", zh: "弗朗茨·贝肯鲍尔" },
+  "Johan Cruyff": { es: "Johan Cruyff", fr: "Johan Cruyff", de: "Johan Cruyff", it: "Johan Cruyff", pt: "Johan Cruyff", zh: "约翰·克鲁伊夫" },
+  "Gerd Müller": { es: "Gerd Müller", fr: "Gerd Müller", de: "Gerd Müller", it: "Gerd Müller", pt: "Gerd Müller", zh: "盖德·穆勒" },
+  "Gianni Rivera": { es: "Gianni Rivera", fr: "Gianni Rivera", de: "Gianni Rivera", it: "Gianni Rivera", pt: "Gianni Rivera", zh: "詹尼·里维拉" },
+  "George Best": { es: "George Best", fr: "George Best", de: "George Best", it: "George Best", pt: "George Best", zh: "乔治·贝斯特" },
+  "Bobby Charlton": { es: "Bobby Charlton", fr: "Bobby Charlton", de: "Bobby Charlton", it: "Bobby Charlton", pt: "Bobby Charlton", zh: "博比·查尔顿" },
+  "Eusébio": { es: "Eusébio", fr: "Eusébio", de: "Eusébio", it: "Eusébio", pt: "Eusébio", zh: "尤西比奥" },
+  "Denis Law": { es: "Denis Law", fr: "Denis Law", de: "Denis Law", it: "Denis Law", pt: "Denis Law", zh: "丹尼斯·劳" },
+  "Lev Yashin": { es: "Lev Yashin", fr: "Lev Yachine", de: "Lew Jaschin", it: "Lev Jašin", pt: "Lev Yashin", zh: "列夫·雅辛" },
+  "Josef Masopust": { es: "Josef Masopust", fr: "Josef Masopust", de: "Josef Masopust", it: "Josef Masopust", pt: "Josef Masopust", zh: "约瑟夫·马索普斯特" },
+  "Omar Sívori": { es: "Omar Sívori", fr: "Omar Sívori", de: "Omar Sívori", it: "Omar Sívori", pt: "Omar Sívori", zh: "奥马尔·西沃里" },
+  "Luis Suárez": { es: "Luis Suárez", fr: "Luis Suárez", de: "Luis Suárez", it: "Luis Suárez", pt: "Luis Suárez", zh: "路易斯·苏亚雷斯" },
+  "Alfredo Di Stéfano": { es: "Alfredo Di Stéfano", fr: "Alfredo Di Stéfano", de: "Alfredo Di Stéfano", it: "Alfredo Di Stéfano", pt: "Alfredo Di Stéfano", zh: "阿尔弗雷多·迪·斯蒂法诺" },
+  "Raymond Kopa": { es: "Raymond Kopa", fr: "Raymond Kopa", de: "Raymond Kopa", it: "Raymond Kopa", pt: "Raymond Kopa", zh: "雷蒙·科帕" },
+  "Stanley Matthews": { es: "Stanley Matthews", fr: "Stanley Matthews", de: "Stanley Matthews", it: "Stanley Matthews", pt: "Stanley Matthews", zh: "斯坦利·马修斯" },
+  "Ferenc Puskás": { es: "Ferenc Puskás", fr: "Ferenc Puskás", de: "Ferenc Puskás", it: "Ferenc Puskás", pt: "Ferenc Puskás", zh: "费伦茨·普斯卡什" },
+  "Viktor Gyökeres": { es: "Viktor Gyökeres", fr: "Viktor Gyökeres", de: "Viktor Gyökeres", it: "Viktor Gyökeres", pt: "Viktor Gyökeres", zh: "维克托·约克雷斯" },
+  "Ciro Immobile": { es: "Ciro Immobile", fr: "Ciro Immobile", de: "Ciro Immobile", it: "Ciro Immobile", pt: "Ciro Immobile", zh: "奇罗·因莫比莱" },
+  "Diego Forlán": { es: "Diego Forlán", fr: "Diego Forlán", de: "Diego Forlán", it: "Diego Forlán", pt: "Diego Forlán", zh: "迭戈·弗兰" },
+  "Francesco Totti": { es: "Francesco Totti", fr: "Francesco Totti", de: "Francesco Totti", it: "Francesco Totti", pt: "Francesco Totti", zh: "弗朗切斯科·托蒂" },
+  "Luca Toni": { es: "Luca Toni", fr: "Luca Toni", de: "Luca Toni", it: "Luca Toni", pt: "Luca Toni", zh: "卢卡·托尼" },
+  "Ruud van Nistelrooy": { es: "Ruud van Nistelrooy", fr: "Ruud van Nistelrooy", de: "Ruud van Nistelrooy", it: "Ruud van Nistelrooy", pt: "Ruud van Nistelrooy", zh: "鲁德·范尼斯特鲁伊" },
+  "Alan Shearer": { es: "Alan Shearer", fr: "Alan Shearer", de: "Alan Shearer", it: "Alan Shearer", pt: "Alan Shearer", zh: "阿兰·希勒" },
+  "Hugo Sánchez": { es: "Hugo Sánchez", fr: "Hugo Sánchez", de: "Hugo Sánchez", it: "Hugo Sánchez", pt: "Hugo Sánchez", zh: "乌戈·桑切斯" },
+  "Ian Rush": { es: "Ian Rush", fr: "Ian Rush", de: "Ian Rush", it: "Ian Rush", pt: "Ian Rush", zh: "伊恩·拉什" }
+};
+
+let currentLang = 'en';
+
+function t(key) {
+  return (UI_STRINGS[currentLang] && UI_STRINGS[currentLang][key]) || UI_STRINGS.en[key] || key;
+}
+
+function trComp(id) {
+  return (COMP_TRANSLATIONS[id] && COMP_TRANSLATIONS[id][currentLang]) || COMP_TRANSLATIONS[id].en;
+}
+
+// Translates known club, player, country, or venue substrings smoothly into active language
+function trEntity(str) {
+  if (!str || currentLang === 'en') return str;
+  if (ENTITY_DICT[str] && ENTITY_DICT[str][currentLang]) {
+    return ENTITY_DICT[str][currentLang];
+  }
+  let out = str;
+  // Replace longest matching keys first
+  const keys = Object.keys(ENTITY_DICT).sort((a, b) => b.length - a.length);
+  for (const k of keys) {
+    if (out.includes(k) && ENTITY_DICT[k][currentLang]) {
+      out = out.split(k).join(ENTITY_DICT[k][currentLang]);
+    }
+  }
+  return out;
+}
+
+// ============================================================================
+// 2. COMPLETE HISTORICAL DATA ENGINE (EVERY SINGLE YEAR, 1898–2026)
+// ============================================================================
+
+// Helper to build clean standings rows for cup tournaments & leagues
+function makeTable(rows) {
+  return rows.map((r, i) => ({
+    pos: r[0] || (i + 1),
+    team: r[1],
+    p: r[2],
+    w: r[3],
+    d: r[4],
+    l: r[5],
+    gd: r[6],
+    pts: r[7]
+  }));
+}
+
+// ----------------------------------------------------------------------------
+// A. BALLON D'OR (1956–2026) — Every single year including 2020 cancellation
+// Format: [year, winner, wClub, wNat, wPts, runnerUp, rClub, rNat, rPts, third, tClub, tNat, tPts, venue]
+// ----------------------------------------------------------------------------
+const BALLON_DOR_RAW = [
+  [2026, "Harry Kane", "Bayern Munich", "England", "1055 pts", "Kylian Mbappé", "Real Madrid", "France", "1027 pts", "Lamine Yamal", "FC Barcelona", "Spain", "881 pts", "London Palladium, London, England"],
+  [2025, "Ousmane Dembélé", "Paris Saint-Germain", "France", "1380 pts", "Lamine Yamal", "FC Barcelona", "Spain", "1059 pts", "Vitinha", "Paris Saint-Germain", "Portugal", "703 pts", "Théâtre du Châtelet, Paris, France"],
+  [2024, "Rodri", "Manchester City", "Spain", "1170 pts", "Vinícius Júnior", "Real Madrid", "Brazil", "1129 pts", "Jude Bellingham", "Real Madrid", "England", "917 pts", "Théâtre du Châtelet, Paris, France"],
+  [2023, "Lionel Messi", "Inter Miami / PSG", "Argentina", "462 pts", "Erling Haaland", "Manchester City", "Norway", "357 pts", "Kylian Mbappé", "Paris Saint-Germain", "France", "270 pts", "Théâtre du Châtelet, Paris, France"],
+  [2022, "Karim Benzema", "Real Madrid", "France", "549 pts", "Sadio Mané", "Liverpool / Bayern", "Senegal", "193 pts", "Kevin De Bruyne", "Manchester City", "Belgium", "175 pts", "Théâtre du Châtelet, Paris, France"],
+  [2021, "Lionel Messi", "Paris Saint-Germain / Barcelona", "Argentina", "613 pts", "Robert Lewandowski", "Bayern Munich", "Poland", "580 pts", "Jorginho", "Chelsea", "Italy", "460 pts", "Théâtre du Châtelet, Paris, France"],
+  [2020, "Cancelled (COVID-19)", "Not Awarded", "France Football", "—", "Not Awarded", "—", "—", "—", "Not Awarded", "—", "—", "—", "Cancelled due to COVID-19 pandemic"],
+  [2019, "Lionel Messi", "FC Barcelona", "Argentina", "686 pts", "Virgil van Dijk", "Liverpool", "Netherlands", "679 pts", "Cristiano Ronaldo", "Juventus", "Portugal", "476 pts", "Théâtre du Châtelet, Paris, France"],
+  [2018, "Luka Modrić", "Real Madrid", "Croatia", "753 pts", "Cristiano Ronaldo", "Real Madrid / Juventus", "Portugal", "476 pts", "Antoine Griezmann", "Atlético Madrid", "France", "414 pts", "Grand Palais, Paris, France"],
+  [2017, "Cristiano Ronaldo", "Real Madrid", "Portugal", "946 pts", "Lionel Messi", "FC Barcelona", "Argentina", "670 pts", "Neymar", "Barcelona / PSG", "Brazil", "361 pts", "Eiffel Tower, Paris, France"],
+  [2016, "Cristiano Ronaldo", "Real Madrid", "Portugal", "745 pts", "Lionel Messi", "FC Barcelona", "Argentina", "316 pts", "Antoine Griezmann", "Atlético Madrid", "France", "198 pts", "Paris, France"],
+  [2015, "Lionel Messi", "FC Barcelona", "Argentina", "41.33%", "Cristiano Ronaldo", "Real Madrid", "Portugal", "27.76%", "Neymar", "FC Barcelona", "Brazil", "7.86%", "Kongresshaus, Zurich, Switzerland"],
+  [2014, "Cristiano Ronaldo", "Real Madrid", "Portugal", "37.66%", "Lionel Messi", "FC Barcelona", "Argentina", "15.76%", "Manuel Neuer", "Bayern Munich", "Germany", "15.72%", "Kongresshaus, Zurich, Switzerland"],
+  [2013, "Cristiano Ronaldo", "Real Madrid", "Portugal", "27.99%", "Lionel Messi", "FC Barcelona", "Argentina", "24.72%", "Franck Ribéry", "Bayern Munich", "France", "23.36%", "Kongresshaus, Zurich, Switzerland"],
+  [2012, "Lionel Messi", "FC Barcelona", "Argentina", "41.60%", "Cristiano Ronaldo", "Real Madrid", "Portugal", "23.68%", "Andrés Iniesta", "FC Barcelona", "Spain", "10.91%", "Kongresshaus, Zurich, Switzerland"],
+  [2011, "Lionel Messi", "FC Barcelona", "Argentina", "47.88%", "Cristiano Ronaldo", "Real Madrid", "Portugal", "21.60%", "Xavi", "FC Barcelona", "Spain", "9.23%", "Kongresshaus, Zurich, Switzerland"],
+  [2010, "Lionel Messi", "FC Barcelona", "Argentina", "22.65%", "Andrés Iniesta", "FC Barcelona", "Spain", "17.36%", "Xavi", "FC Barcelona", "Spain", "16.48%", "Kongresshaus, Zurich, Switzerland"],
+  [2009, "Lionel Messi", "FC Barcelona", "Argentina", "473 pts", "Cristiano Ronaldo", "Manchester United / Real Madrid", "Portugal", "233 pts", "Xavi", "FC Barcelona", "Spain", "170 pts", "Paris, France"],
+  [2008, "Cristiano Ronaldo", "Manchester United", "Portugal", "446 pts", "Lionel Messi", "FC Barcelona", "Argentina", "281 pts", "Fernando Torres", "Liverpool", "Spain", "179 pts", "Paris, France"],
+  [2007, "Kaká", "AC Milan", "Brazil", "444 pts", "Cristiano Ronaldo", "Manchester United", "Portugal", "277 pts", "Lionel Messi", "FC Barcelona", "Argentina", "255 pts", "Paris, France"],
+  [2006, "Fabio Cannavaro", "Juventus / Real Madrid", "Italy", "173 pts", "Gianluigi Buffon", "Juventus", "Italy", "124 pts", "Thierry Henry", "Arsenal", "France", "121 pts", "Paris, France"],
+  [2005, "Ronaldinho", "FC Barcelona", "Brazil", "225 pts", "Frank Lampard", "Chelsea", "England", "148 pts", "Steven Gerrard", "Liverpool", "England", "142 pts", "Paris, France"],
+  [2004, "Andriy Shevchenko", "AC Milan", "Ukraine", "175 pts", "Deco", "FC Porto / Barcelona", "Portugal", "139 pts", "Ronaldinho", "FC Barcelona", "Brazil", "133 pts", "Paris, France"],
+  [2003, "Pavel Nedvěd", "Juventus", "Czechia", "190 pts", "Thierry Henry", "Arsenal", "France", "128 pts", "Paolo Maldini", "AC Milan", "Italy", "123 pts", "Paris, France"],
+  [2002, "Ronaldo", "Inter Milan / Real Madrid", "Brazil", "169 pts", "Roberto Carlos", "Real Madrid", "Brazil", "145 pts", "Oliver Kahn", "Bayern Munich", "Germany", "110 pts", "Paris, France"],
+  [2001, "Michael Owen", "Liverpool", "England", "176 pts", "Raúl", "Real Madrid", "Spain", "140 pts", "Oliver Kahn", "Bayern Munich", "Germany", "114 pts", "Paris, France"],
+  [2000, "Luís Figo", "Barcelona / Real Madrid", "Portugal", "197 pts", "Zinedine Zidane", "Juventus", "France", "181 pts", "Andriy Shevchenko", "AC Milan", "Ukraine", "85 pts", "Paris, France"],
+  [1999, "Rivaldo", "FC Barcelona", "Brazil", "219 pts", "David Beckham", "Manchester United", "England", "154 pts", "Andriy Shevchenko", "Dynamo Kyiv / AC Milan", "Ukraine", "64 pts", "Paris, France"],
+  [1998, "Zinedine Zidane", "Juventus", "France", "244 pts", "Davor Šuker", "Real Madrid", "Croatia", "68 pts", "Ronaldo", "Inter Milan", "Brazil", "66 pts", "Paris, France"],
+  [1997, "Ronaldo", "Barcelona / Inter Milan", "Brazil", "222 pts", "Predrag Mijatović", "Real Madrid", "Yugoslavia", "68 pts", "Zinedine Zidane", "Juventus", "France", "63 pts", "Paris, France"],
+  [1996, "Matthias Sammer", "Borussia Dortmund", "Germany", "144 pts", "Ronaldo", "PSV / FC Barcelona", "Brazil", "143 pts", "Alan Shearer", "Blackburn / Newcastle", "England", "107 pts", "Paris, France"],
+  [1995, "George Weah", "PSG / AC Milan", "Liberia", "144 pts", "Jürgen Klinsmann", "Tottenham / Bayern Munich", "Germany", "108 pts", "Jari Litmanen", "Ajax", "Finland", "67 pts", "Paris, France"],
+  [1994, "Hristo Stoichkov", "FC Barcelona", "Bulgaria", "210 pts", "Roberto Baggio", "Juventus", "Italy", "136 pts", "Paolo Maldini", "AC Milan", "Italy", "109 pts", "Paris, France"],
+  [1993, "Roberto Baggio", "Juventus", "Italy", "142 pts", "Dennis Bergkamp", "Ajax / Inter Milan", "Netherlands", "83 pts", "Eric Cantona", "Manchester United", "France", "34 pts", "Paris, France"],
+  [1992, "Marco van Basten", "AC Milan", "Netherlands", "98 pts", "Hristo Stoichkov", "FC Barcelona", "Bulgaria", "80 pts", "Dennis Bergkamp", "Ajax", "Netherlands", "53 pts", "Paris, France"],
+  [1991, "Jean-Pierre Papin", "Marseille", "France", "141 pts", "Dejan Savićević / Darko Pančev / Lothar Matthäus", "Red Star / Inter Milan", "Yugoslavia / Germany", "42 pts", "Robert Prosinečki", "Red Star / Real Madrid", "Yugoslavia", "34 pts", "Paris, France"],
+  [1990, "Lothar Matthäus", "Inter Milan", "Germany", "137 pts", "Salvatore Schillaci", "Juventus", "Italy", "84 pts", "Andreas Brehme", "Inter Milan", "Germany", "68 pts", "Paris, France"],
+  [1989, "Marco van Basten", "AC Milan", "Netherlands", "119 pts", "Franco Baresi", "AC Milan", "Italy", "80 pts", "Frank Rijkaard", "AC Milan", "Netherlands", "43 pts", "Paris, France"],
+  [1988, "Marco van Basten", "AC Milan", "Netherlands", "129 pts", "Ruud Gullit", "AC Milan", "Netherlands", "88 pts", "Frank Rijkaard", "AC Milan", "Netherlands", "45 pts", "Paris, France"],
+  [1987, "Ruud Gullit", "PSV / AC Milan", "Netherlands", "106 pts", "Paulo Futre", "FC Porto / Atlético Madrid", "Portugal", "91 pts", "Emilio Butragueño", "Real Madrid", "Spain", "61 pts", "Paris, France"],
+  [1986, "Igor Belanov", "Dynamo Kyiv", "Soviet Union", "84 pts", "Gary Lineker", "Everton / FC Barcelona", "England", "62 pts", "Emilio Butragueño", "Real Madrid", "Spain", "59 pts", "Paris, France"],
+  [1985, "Michel Platini", "Juventus", "France", "127 pts", "Preben Elkjær", "Hellas Verona", "Denmark", "71 pts", "Bernd Schuster", "FC Barcelona", "West Germany", "46 pts", "Paris, France"],
+  [1984, "Michel Platini", "Juventus", "France", "128 pts", "Jean Tigana", "Bordeaux", "France", "57 pts", "Preben Elkjær", "Hellas Verona", "Denmark", "48 pts", "Paris, France"],
+  [1983, "Michel Platini", "Juventus", "France", "110 pts", "Kenny Dalglish", "Liverpool", "Scotland", "26 pts", "Allan Simonsen", "Charlton / Vejle", "Denmark", "25 pts", "Paris, France"],
+  [1982, "Paolo Rossi", "Juventus", "Italy", "115 pts", "Alain Giresse", "Bordeaux", "France", "64 pts", "Zbigniew Boniek", "Widzew Łódź / Juventus", "Poland", "53 pts", "Paris, France"],
+  [1981, "Karl-Heinz Rummenigge", "Bayern Munich", "West Germany", "106 pts", "Paul Breitner", "Bayern Munich", "West Germany", "64 pts", "Bernd Schuster", "FC Barcelona", "West Germany", "39 pts", "Paris, France"],
+  [1980, "Karl-Heinz Rummenigge", "Bayern Munich", "West Germany", "122 pts", "Bernd Schuster", "1. FC Köln / Barcelona", "West Germany", "34 pts", "Michel Platini", "Saint-Étienne", "France", "33 pts", "Paris, France"],
+  [1979, "Kevin Keegan", "Hamburger SV", "England", "118 pts", "Karl-Heinz Rummenigge", "Bayern Munich", "West Germany", "52 pts", "Ruud Krol", "Ajax", "Netherlands", "41 pts", "Paris, France"],
+  [1978, "Kevin Keegan", "Hamburger SV", "England", "87 pts", "Hans Krankl", "Rapid Wien / Barcelona", "Austria", "81 pts", "Rob Rensenbrink", "Anderlecht", "Netherlands", "50 pts", "Paris, France"],
+  [1977, "Allan Simonsen", "Borussia Mönchengladbach", "Denmark", "74 pts", "Kevin Keegan", "Liverpool / Hamburger SV", "England", "71 pts", "Michel Platini", "Nancy", "France", "70 pts", "Paris, France"],
+  [1976, "Franz Beckenbauer", "Bayern Munich", "West Germany", "91 pts", "Rob Rensenbrink", "Anderlecht", "Netherlands", "75 pts", "Ivo Viktor", "Dukla Prague", "Czechoslovakia", "52 pts", "Paris, France"],
+  [1975, "Oleg Blokhin", "Dynamo Kyiv", "Soviet Union", "122 pts", "Franz Beckenbauer", "Bayern Munich", "West Germany", "42 pts", "Johan Cruyff", "FC Barcelona", "Netherlands", "27 pts", "Paris, France"],
+  [1974, "Johan Cruyff", "FC Barcelona", "Netherlands", "116 pts", "Franz Beckenbauer", "Bayern Munich", "West Germany", "105 pts", "Kazimierz Deyna", "Legia Warsaw", "Poland", "35 pts", "Paris, France"],
+  [1973, "Johan Cruyff", "Ajax / FC Barcelona", "Netherlands", "96 pts", "Dino Zoff", "Juventus", "Italy", "47 pts", "Gerd Müller", "Bayern Munich", "West Germany", "44 pts", "Paris, France"],
+  [1972, "Franz Beckenbauer", "Bayern Munich", "West Germany", "81 pts", "Gerd Müller / Günter Netzer", "Bayern / Mönchengladbach", "West Germany", "79 pts", "Johan Cruyff", "Ajax", "Netherlands", "73 pts", "Paris, France"],
+  [1971, "Johan Cruyff", "Ajax", "Netherlands", "116 pts", "Sandro Mazzola", "Inter Milan", "Italy", "57 pts", "George Best", "Manchester United", "Northern Ireland", "56 pts", "Paris, France"],
+  [1970, "Gerd Müller", "Bayern Munich", "West Germany", "77 pts", "Bobby Moore", "West Ham United", "England", "70 pts", "Gigi Riva", "Cagliari", "Italy", "65 pts", "Paris, France"],
+  [1969, "Gianni Rivera", "AC Milan", "Italy", "83 pts", "Gigi Riva", "Cagliari", "Italy", "79 pts", "Gerd Müller", "Bayern Munich", "West Germany", "38 pts", "Paris, France"],
+  [1968, "George Best", "Manchester United", "Northern Ireland", "61 pts", "Bobby Charlton", "Manchester United", "England", "53 pts", "Dragan Džajić", "Red Star Belgrade", "Yugoslavia", "46 pts", "Paris, France"],
+  [1967, "Flórián Albert", "Ferencváros", "Hungary", "68 pts", "Bobby Charlton", "Manchester United", "England", "40 pts", "Jimmy Johnstone", "Celtic", "Scotland", "39 pts", "Paris, France"],
+  [1966, "Bobby Charlton", "Manchester United", "England", "81 pts", "Eusébio", "Benfica", "Portugal", "80 pts", "Franz Beckenbauer", "Bayern Munich", "West Germany", "59 pts", "Paris, France"],
+  [1965, "Eusébio", "Benfica", "Portugal", "67 pts", "Giacinto Facchetti", "Inter Milan", "Italy", "59 pts", "Luis Suárez", "Inter Milan", "Spain", "45 pts", "Paris, France"],
+  [1964, "Denis Law", "Manchester United", "Scotland", "61 pts", "Luis Suárez", "Inter Milan", "Spain", "43 pts", "Amancio", "Real Madrid", "Spain", "38 pts", "Paris, France"],
+  [1963, "Lev Yashin", "Dynamo Moscow", "Soviet Union", "73 pts", "Gianni Rivera", "AC Milan", "Italy", "55 pts", "Jimmy Greaves", "Tottenham Hotspur", "England", "50 pts", "Paris, France"],
+  [1962, "Josef Masopust", "Dukla Prague", "Czechoslovakia", "65 pts", "Eusébio", "Benfica", "Portugal", "53 pts", "Karl-Heinz Schnellinger", "1. FC Köln", "West Germany", "33 pts", "Paris, France"],
+  [1961, "Omar Sívori", "Juventus", "Italy", "46 pts", "Luis Suárez", "Barcelona / Inter Milan", "Spain", "40 pts", "Johnny Haynes", "Fulham", "England", "22 pts", "Paris, France"],
+  [1960, "Luis Suárez", "FC Barcelona", "Spain", "54 pts", "Ferenc Puskás", "Real Madrid", "Hungary", "37 pts", "Uwe Seeler", "Hamburger SV", "West Germany", "33 pts", "Paris, France"],
+  [1959, "Alfredo Di Stéfano", "Real Madrid", "Spain", "80 pts", "Raymond Kopa", "Real Madrid / Reims", "France", "42 pts", "John Charles", "Juventus", "Wales", "24 pts", "Paris, France"],
+  [1958, "Raymond Kopa", "Real Madrid", "France", "71 pts", "Helmut Rahn", "Rot-Weiss Essen", "West Germany", "40 pts", "Just Fontaine", "Reims", "France", "23 pts", "Paris, France"],
+  [1957, "Alfredo Di Stéfano", "Real Madrid", "Spain", "72 pts", "Billy Wright", "Wolverhampton Wanderers", "England", "19 pts", "Duncan Edwards / Raymond Kopa", "Manchester United / Real Madrid", "England / France", "16 pts", "Paris, France"],
+  [1956, "Stanley Matthews", "Blackpool", "England", "47 pts", "Alfredo Di Stéfano", "Real Madrid", "Spain", "44 pts", "Raymond Kopa", "Reims / Real Madrid", "France", "33 pts", "Paris, France"]
+];
+
+// ----------------------------------------------------------------------------
+// B. EUROPEAN GOLDEN SHOE / GOLDEN BOOT (1967–68 to 2025–26) — Every single year
+// ----------------------------------------------------------------------------
+const GOLDEN_BOOT_RAW = [
+  ["2025–26", "Harry Kane", "Bayern Munich", "England", "36 goals (72 pts)", "Erling Haaland", "Manchester City", "Norway", "32 goals (64 pts)", "Kylian Mbappé", "Real Madrid", "France", "25 goals (50 pts)", "ESM European Leagues"],
+  ["2024–25", "Kylian Mbappé", "Real Madrid", "France", "31 goals (62 pts)", "Viktor Gyökeres", "Sporting CP", "Sweden", "39 goals (58.5 pts)", "Mohamed Salah", "Liverpool", "Egypt", "29 goals (58 pts)", "ESM European Leagues"],
+  ["2023–24", "Harry Kane", "Bayern Munich", "England", "36 goals (72 pts)", "Serhou Guirassy", "VfB Stuttgart", "Guinea", "28 goals (56 pts)", "Kylian Mbappé / Erling Haaland", "PSG / Man City", "France / Norway", "27 goals (54 pts)", "ESM European Leagues"],
+  ["2022–23", "Erling Haaland", "Manchester City", "Norway", "36 goals (72 pts)", "Harry Kane", "Tottenham Hotspur", "England", "30 goals (60 pts)", "Kylian Mbappé", "Paris Saint-Germain", "France", "29 goals (58 pts)", "ESM European Leagues"],
+  ["2021–22", "Robert Lewandowski", "Bayern Munich", "Poland", "35 goals (70 pts)", "Kylian Mbappé", "Paris Saint-Germain", "France", "28 goals (56 pts)", "Ciro Immobile / Karim Benzema", "Lazio / Real Madrid", "Italy / France", "27 goals (54 pts)", "ESM European Leagues"],
+  ["2020–21", "Robert Lewandowski", "Bayern Munich", "Poland", "41 goals (82 pts)", "Lionel Messi", "FC Barcelona", "Argentina", "30 goals (60 pts)", "Cristiano Ronaldo", "Juventus", "Portugal", "29 goals (58 pts)", "ESM European Leagues"],
+  ["2019–20", "Ciro Immobile", "Lazio", "Italy", "36 goals (72 pts)", "Robert Lewandowski", "Bayern Munich", "Poland", "34 goals (68 pts)", "Cristiano Ronaldo", "Juventus", "Portugal", "31 goals (62 pts)", "ESM European Leagues"],
+  ["2018–19", "Lionel Messi", "FC Barcelona", "Argentina", "36 goals (72 pts)", "Kylian Mbappé", "Paris Saint-Germain", "France", "33 goals (66 pts)", "Fabio Quagliarella", "Sampdoria", "Italy", "26 goals (52 pts)", "ESM European Leagues"],
+  ["2017–18", "Lionel Messi", "FC Barcelona", "Argentina", "34 goals (68 pts)", "Mohamed Salah", "Liverpool", "Egypt", "32 goals (64 pts)", "Harry Kane", "Tottenham Hotspur", "England", "30 goals (60 pts)", "ESM European Leagues"],
+  ["2016–17", "Lionel Messi", "FC Barcelona", "Argentina", "37 goals (74 pts)", "Bas Dost", "Sporting CP", "Netherlands", "34 goals (68 pts)", "Pierre-Emerick Aubameyang", "Borussia Dortmund", "Gabon", "31 goals (62 pts)", "ESM European Leagues"],
+  ["2015–16", "Luis Suárez", "FC Barcelona", "Uruguay", "40 goals (80 pts)", "Gonzalo Higuaín", "Napoli", "Argentina", "36 goals (72 pts)", "Cristiano Ronaldo", "Real Madrid", "Portugal", "35 goals (70 pts)", "ESM European Leagues"],
+  ["2014–15", "Cristiano Ronaldo", "Real Madrid", "Portugal", "48 goals (96 pts)", "Lionel Messi", "FC Barcelona", "Argentina", "43 goals (86 pts)", "Sergio Agüero", "Manchester City", "Argentina", "26 goals (52 pts)", "ESM European Leagues"],
+  ["2013–14", "Cristiano Ronaldo / Luis Suárez", "Real Madrid / Liverpool", "Portugal / Uruguay", "31 goals (62 pts)", "Lionel Messi", "FC Barcelona", "Argentina", "28 goals (56 pts)", "Diego Costa", "Atlético Madrid", "Spain", "27 goals (54 pts)", "ESM European Leagues"],
+  ["2012–13", "Lionel Messi", "FC Barcelona", "Argentina", "46 goals (92 pts)", "Cristiano Ronaldo", "Real Madrid", "Portugal", "34 goals (68 pts)", "Edinson Cavani", "Napoli", "Uruguay", "29 goals (58 pts)", "ESM European Leagues"],
+  ["2011–12", "Lionel Messi", "FC Barcelona", "Argentina", "50 goals (100 pts)", "Cristiano Ronaldo", "Real Madrid", "Portugal", "46 goals (92 pts)", "Robin van Persie", "Arsenal", "Netherlands", "30 goals (60 pts)", "ESM European Leagues"],
+  ["2010–11", "Cristiano Ronaldo", "Real Madrid", "Portugal", "40 goals (80 pts)", "Lionel Messi", "FC Barcelona", "Argentina", "31 goals (62 pts)", "Antonio Di Natale / Mario Gómez", "Udinese / Bayern", "Italy / Germany", "28 goals (56 pts)", "ESM European Leagues"],
+  ["2009–10", "Lionel Messi", "FC Barcelona", "Argentina", "34 goals (68 pts)", "Didier Drogba / Antonio Di Natale", "Chelsea / Udinese", "Ivory Coast / Italy", "29 goals (58 pts)", "Gonzalo Higuaín", "Real Madrid", "Argentina", "27 goals (54 pts)", "ESM European Leagues"],
+  ["2008–09", "Diego Forlán", "Atlético Madrid", "Uruguay", "32 goals (64 pts)", "Samuel Eto'o", "FC Barcelona", "Cameroon", "30 goals (60 pts)", "Marc Janko", "Red Bull Salzburg", "Austria", "39 goals (58.5 pts)", "ESM European Leagues"],
+  ["2007–08", "Cristiano Ronaldo", "Manchester United", "Portugal", "31 goals (62 pts)", "Dani Güiza", "Mallorca", "Spain", "27 goals (54 pts)", "Klaas-Jan Huntelaar", "Ajax", "Netherlands", "33 goals (49.5 pts)", "ESM European Leagues"],
+  ["2006–07", "Francesco Totti", "AS Roma", "Italy", "26 goals (52 pts)", "Afonso Alves", "Heerenveen", "Brazil", "34 goals (51 pts)", "Ruud van Nistelrooy", "Real Madrid", "Netherlands", "25 goals (50 pts)", "ESM European Leagues"],
+  ["2005–06", "Luca Toni", "Fiorentina", "Italy", "31 goals (62 pts)", "Thierry Henry", "Arsenal", "France", "27 goals (54 pts)", "Samuel Eto'o", "FC Barcelona", "Cameroon", "26 goals (52 pts)", "ESM European Leagues"],
+  ["2004–05", "Thierry Henry / Diego Forlán", "Arsenal / Villarreal", "France / Uruguay", "25 goals (50 pts)", "Samuel Eto'o", "FC Barcelona", "Cameroon", "24 goals (48 pts)", "Cristiano Lucarelli / Marek Mintál", "Livorno / Nürnberg", "Italy / Slovakia", "24 goals (48 pts)", "ESM European Leagues"],
+  ["2003–04", "Thierry Henry", "Arsenal", "France", "30 goals (60 pts)", "Aílton", "Werder Bremen", "Brazil", "28 goals (56 pts)", "Djibril Cissé", "Auxerre", "France", "26 goals (52 pts)", "ESM European Leagues"],
+  ["2002–03", "Roy Makaay", "Deportivo La Coruña", "Netherlands", "29 goals (58 pts)", "Mateja Kežman", "PSV Eindhoven", "Serbia", "35 goals (52.5 pts)", "Shabani Nonda", "AS Monaco", "DR Congo", "26 goals (52 pts)", "ESM European Leagues"],
+  ["2001–02", "Mário Jardel", "Sporting CP", "Brazil", "42 goals (63 pts)", "Thierry Henry", "Arsenal", "France", "24 goals (48 pts)", "David Trezeguet / Dario Hübner", "Juventus / Piacenza", "France / Italy", "24 goals (48 pts)", "ESM European Leagues"],
+  ["2000–01", "Henrik Larsson", "Celtic", "Sweden", "35 goals (52.5 pts)", "Hernán Crespo", "Lazio", "Argentina", "26 goals (52 pts)", "Andriy Shevchenko / Mateja Kežman", "AC Milan / PSV", "Ukraine / Serbia", "24 goals (48 pts)", "ESM European Leagues"],
+  ["1999–00", "Kevin Phillips", "Sunderland", "England", "30 goals (60 pts)", "Mário Jardel", "FC Porto", "Brazil", "38 goals (57 pts)", "Salva Ballesta", "Racing Santander", "Spain", "27 goals (54 pts)", "ESM European Leagues"],
+  ["1998–99", "Mário Jardel", "FC Porto", "Brazil", "36 goals (54 pts)", "Ruud van Nistelrooy", "PSV Eindhoven", "Netherlands", "31 goals (46.5 pts)", "Raúl", "Real Madrid", "Spain", "25 goals (50 pts)", "ESM European Leagues"],
+  ["1997–98", "Nikos Machlas", "Vitesse", "Greece", "34 goals (68 pts)", "Marco Negri", "Rangers", "Italy", "32 goals (48 pts)", "Oliver Bierhoff", "Udinese", "Germany", "27 goals (54 pts)", "ESM European Leagues"],
+  ["1996–97", "Ronaldo", "FC Barcelona", "Brazil", "34 goals (68 pts)", "Mário Jardel", "FC Porto", "Brazil", "30 goals (45 pts)", "Hakan Şükür", "Galatasaray", "Turkey", "38 goals (57 pts)", "ESM European Leagues"],
+  ["1995–96", "Zviad Endeladze", "Margveti Zestafoni", "Georgia", "40 goals", "Kennet Andersson", "Bari", "Sweden", "12 goals", "Alan Shearer", "Blackburn Rovers", "England", "31 goals", "Unofficial Era (1991–1996)"],
+  ["1994–95", "Arsen Avetisyan", "Homenetmen Yerevan", "Armenia", "39 goals", "Saša Ćirić", "Vardar", "Macedonia", "35 goals", "Alan Shearer", "Blackburn Rovers", "England", "34 goals", "Unofficial Era (1991–1996)"],
+  ["1993–94", "David Taylor", "Porthmadog", "Wales", "43 goals", "Andy Cole", "Newcastle United", "England", "34 goals", "Josip Weber", "Cercle Brugge", "Croatia", "31 goals", "Unofficial Era (1991–1996)"],
+  ["1992–93", "Ally McCoist", "Rangers", "Scotland", "34 goals", "Vasilis Dimitriadis", "AEK Athens", "Greece", "33 goals", "Krzysztof Warzycha", "Panathinaikos", "Poland", "32 goals", "Unofficial Era (1991–1996)"],
+  ["1991–92", "Ally McCoist", "Rangers", "Scotland", "34 goals", "Ian Wright", "Crystal Palace / Arsenal", "England", "29 goals", "Richard Niederbacher", "Rapid Wien", "Austria", "22 goals", "Unofficial Era (1991–1996)"],
+  ["1990–91", "Darko Pančev", "Red Star Belgrade", "Yugoslavia", "34 goals", "Tanju Çolak", "Galatasaray", "Turkey", "31 goals", "Václav Daněk / Kliton Bozgo", "Tirol Innsbruck / Tomori", "Czechoslovakia / Albania", "29 goals", "France Football / Adidas"],
+  ["1989–90", "Hugo Sánchez / Hristo Stoichkov", "Real Madrid / CSKA Sofia", "Mexico / Bulgaria", "38 goals", "Gerhard Rodax", "Admira Wacker", "Austria", "35 goals", "Romário", "PSV Eindhoven", "Brazil", "23 goals", "France Football / Adidas"],
+  ["1988–89", "Dorin Mateuț", "Dinamo București", "Romania", "43 goals", "Marcel Coraș", "Victoria București", "Romania", "36 goals", "Baltazar", "Atlético Madrid", "Brazil", "35 goals", "France Football / Adidas"],
+  ["1987–88", "Tanju Çolak", "Galatasaray", "Turkey", "39 goals", "John Eriksen", "Servette", "Denmark", "36 goals", "Victor Pițurcă", "Steaua București", "Romania", "34 goals", "France Football / Adidas"],
+  ["1986–87", "Toni Polster", "Austria Wien", "Austria", "39 goals", "Nasko Sirakov", "Levski Sofia", "Bulgaria", "36 goals", "John Bosman", "Ajax", "Netherlands", "30 goals", "France Football / Adidas"],
+  ["1985–86", "Marco van Basten", "Ajax", "Netherlands", "37 goals", "Oleg Protasov", "Dnipro Dnipropetrovsk", "Soviet Union", "36 goals", "Anton Polster / Tanju Çolak", "Austria Wien / Samsunspor", "Austria / Turkey", "33 goals", "France Football / Adidas"],
+  ["1984–85", "Fernando Gomes", "FC Porto", "Portugal", "39 goals", "Martin McGaughey", "Linfield", "Northern Ireland", "34 goals", "Vahid Halilhodžić", "Nantes", "Yugoslavia", "28 goals", "France Football / Adidas"],
+  ["1983–84", "Ian Rush", "Liverpool", "Wales", "32 goals", "Marco van Basten", "Ajax", "Netherlands", "28 goals", "Nico Claesen", "Seraing", "Belgium", "27 goals", "France Football / Adidas"],
+  ["1982–83", "Fernando Gomes", "FC Porto", "Portugal", "36 goals", "Peter Houtman", "Feyenoord", "Netherlands", "30 goals", "Nikos Anastopoulos / Charlie Nicholas", "Olympiacos / Celtic", "Greece / Scotland", "29 goals", "France Football / Adidas"],
+  ["1981–82", "Wim Kieft", "Ajax", "Netherlands", "32 goals", "Kees Kist / Delio Onnis", "AZ / Tours", "Netherlands / Argentina", "29 goals", "Horst Hrubesch", "Hamburger SV", "West Germany", "27 goals", "France Football / Adidas"],
+  ["1980–81", "Georgi Slavkov", "Botev Plovdiv", "Bulgaria", "31 goals", "Tibor Nyilasi", "Ferencváros", "Hungary", "30 goals", "Karl-Heinz Rummenigge", "Bayern Munich", "West Germany", "29 goals", "France Football / Adidas"],
+  ["1979–80", "Erwin Vandenbergh", "Lierse", "Belgium", "39 goals", "László Fazekas", "Újpest", "Hungary", "36 goals", "Walter Schachner", "Austria Wien", "Austria", "34 goals", "France Football / Adidas"],
+  ["1978–79", "Kees Kist", "AZ Alkmaar", "Netherlands", "34 goals", "László Fekete", "Újpest", "Hungary", "31 goals", "Thomas Mavros", "AEK Athens", "Greece", "31 goals", "France Football / Adidas"],
+  ["1977–78", "Hans Krankl", "Rapid Wien", "Austria", "41 goals", "Carlos Bianchi", "Paris Saint-Germain", "Argentina", "37 goals", "Ruud Geels", "Ajax", "Netherlands", "30 goals", "France Football / Adidas"],
+  ["1976–77", "Dudu Georgescu", "Dinamo București", "Romania", "47 goals", "Béla Várady", "Vasas", "Hungary", "36 goals", "Ruud Geels / Dieter Müller", "Ajax / 1. FC Köln", "Netherlands / West Germany", "34 goals", "France Football / Adidas"],
+  ["1975–76", "Sotiris Kaiafas", "Omonia Nicosia", "Cyprus", "39 goals", "Carlos Bianchi", "Reims", "Argentina", "34 goals", "Peter Risi", "FC Zürich", "Switzerland", "33 goals", "France Football / Adidas"],
+  ["1974–75", "Dudu Georgescu", "Dinamo București", "Romania", "33 goals", "Ruud Geels / Delio Onnis / Carlos Bianchi", "Ajax / Monaco / Reims", "Netherlands / Argentina", "30 goals", "Jupp Heynckes", "Borussia Mönchengladbach", "West Germany", "27 goals", "France Football / Adidas"],
+  ["1973–74", "Héctor Yazalde", "Sporting CP", "Argentina", "46 goals", "Hans Krankl", "Rapid Wien", "Austria", "36 goals", "Carlos Bianchi / Jupp Heynckes / Gerd Müller", "Reims / M'gladbach / Bayern", "Argentina / West Germany", "30 goals", "France Football / Adidas"],
+  ["1972–73", "Eusébio", "Benfica", "Portugal", "40 goals", "Gerd Müller", "Bayern Munich", "West Germany", "36 goals", "Petar Zhekov", "CSKA Sofia", "Bulgaria", "29 goals", "France Football / Adidas"],
+  ["1971–72", "Gerd Müller", "Bayern Munich", "West Germany", "40 goals", "Antonis Antoniadis", "Panathinaikos", "Greece", "39 goals", "Josip Skoblar / Ferenc Bene / Artur Jorge", "Marseille / Újpest / Benfica", "Yugoslavia / Hungary / Portugal", "30 goals", "France Football / Adidas"],
+  ["1970–71", "Josip Skoblar", "Marseille", "Yugoslavia", "44 goals", "Salif Keïta", "Saint-Étienne", "Mali", "42 goals", "Gorgos Dedes", "Panionios", "Greece", "28 goals", "France Football / Adidas"],
+  ["1969–70", "Gerd Müller", "Bayern Munich", "West Germany", "38 goals", "Carlo Devries", "Antwerp", "Belgium", "29 goals", "Petar Zhekov", "CSKA Sofia", "Bulgaria", "31 goals", "France Football / Adidas"],
+  ["1968–69", "Petar Zhekov", "CSKA Sofia", "Bulgaria", "36 goals", "Gorgos Sideris", "Olympiacos", "Greece", "35 goals", "Antal Dunai / Helmut Köglberger", "Újpest / Austria Wien", "Hungary / Austria", "31 goals", "France Football / Adidas"],
+  ["1967–68", "Eusébio", "Benfica", "Portugal", "42 goals", "Antal Dunai", "Újpest", "Hungary", "36 goals", "Bobby Lennox", "Celtic", "Scotland", "32 goals", "France Football / Adidas"]
+];
+
+// ----------------------------------------------------------------------------
+// C. UEFA CHAMPIONS LEAGUE / EUROPEAN CUP (1955–56 to 2025–26) — Every single year
+// Format: [season, winner, runnerUp, score, venue, top4Table]
+// ----------------------------------------------------------------------------
+const UCL_RAW = [
+  ["2025–26", "Paris Saint-Germain", "Arsenal", "1–1 (4–3 pen.)", "Puskás Aréna, Budapest, Hungary", [["1 (C)","Paris Saint-Germain",17,11,3,3,"+16","Champion"],["2 (RU)","Arsenal",14,11,2,1,"+18","Runner-Up"],["3 (SF)","Bayern Munich",16,10,2,4,"+14","Semi-Finalist"],["4 (SF)","Atlético Madrid",14,8,3,3,"+9","Semi-Finalist"]]],
+  ["2024–25", "Paris Saint-Germain", "Inter Milan", "5–0", "Allianz Arena, Munich, Germany", [["1 (C)","Paris Saint-Germain",17,11,1,5,"+22","Champion"],["2 (RU)","Inter Milan",15,10,3,2,"+15","Runner-Up"],["3 (SF)","FC Barcelona",14,9,2,3,"+19","Semi-Finalist"],["4 (SF)","Arsenal",14,9,2,3,"+17","Semi-Finalist"]]],
+  ["2023–24", "Real Madrid", "Borussia Dortmund", "2–0", "Wembley Stadium, London, England", [["1 (C)","Real Madrid",13,9,4,0,"+13","Champion"],["2 (RU)","Borussia Dortmund",13,7,3,3,"+6","Runner-Up"],["3 (SF)","Bayern Munich",12,7,3,2,"+9","Semi-Finalist"],["4 (SF)","Paris Saint-Germain",12,5,2,5,"+1","Semi-Finalist"]]],
+  ["2022–23", "Manchester City", "Inter Milan", "1–0", "Atatürk Olympic Stadium, Istanbul, Turkey", [["1 (C)","Manchester City",13,8,5,0,"+27","Champion"],["2 (RU)","Inter Milan",13,7,3,3,"+8","Runner-Up"],["3 (SF)","Real Madrid",12,8,2,2,"+13","Semi-Finalist"],["4 (SF)","AC Milan",12,5,4,3,"+4","Semi-Finalist"]]],
+  ["2021–22", "Real Madrid", "Liverpool", "1–0", "Stade de France, Saint-Denis, France", [["1 (C)","Real Madrid",13,9,0,4,"+15","Champion"],["2 (RU)","Liverpool",13,10,1,2,"+16","Runner-Up"],["3 (SF)","Manchester City",12,7,2,3,"+13","Semi-Finalist"],["4 (SF)","Villarreal",12,5,3,4,"+4","Semi-Finalist"]]],
+  ["2020–21", "Chelsea", "Manchester City", "1–0", "Estádio do Dragão, Porto, Portugal", [["1 (C)","Chelsea",13,9,3,1,"+19","Champion"],["2 (RU)","Manchester City",13,11,1,1,"+20","Runner-Up"],["3 (SF)","Real Madrid",12,6,3,3,"+5","Semi-Finalist"],["4 (SF)","Paris Saint-Germain",12,6,1,5,"+7","Semi-Finalist"]]],
+  ["2019–20", "Bayern Munich", "Paris Saint-Germain", "1–0", "Estádio da Luz, Lisbon, Portugal", [["1 (C)","Bayern Munich",11,11,0,0,"+35","Champion"],["2 (RU)","Paris Saint-Germain",11,8,1,2,"+19","Runner-Up"],["3 (SF)","RB Leipzig",10,6,2,2,"+6","Semi-Finalist"],["4 (SF)","Lyon",10,4,2,4,"-1","Semi-Finalist"]]],
+  ["2018–19", "Liverpool", "Tottenham Hotspur", "2–0", "Metropolitano Stadium, Madrid, Spain", [["1 (C)","Liverpool",13,8,1,4,"+12","Champion"],["2 (RU)","Tottenham Hotspur",13,6,2,5,"+1","Runner-Up"],["3 (SF)","Ajax",12,7,3,2,"+11","Semi-Finalist"],["4 (SF)","FC Barcelona",12,8,3,1,"+16","Semi-Finalist"]]],
+  ["2017–18", "Real Madrid", "Liverpool", "3–1", "NSC Olimpiyskiy, Kyiv, Ukraine", [["1 (C)","Real Madrid",13,9,2,2,"+17","Champion"],["2 (RU)","Liverpool",13,7,4,2,"+25","Runner-Up"],["3 (SF)","Bayern Munich",12,8,2,2,"+14","Semi-Finalist"],["4 (SF)","AS Roma",12,6,2,4,"+3","Semi-Finalist"]]],
+  ["2016–17", "Real Madrid", "Juventus", "4–1", "Millennium Stadium, Cardiff, Wales", [["1 (C)","Real Madrid",13,9,3,1,"+18","Champion"],["2 (RU)","Juventus",13,9,3,1,"+15","Runner-Up"],["3 (SF)","Atlético Madrid",12,8,2,2,"+6","Semi-Finalist"],["4 (SF)","AS Monaco",12,6,2,4,"+1","Semi-Finalist"]]],
+  ["2015–16", "Real Madrid", "Atlético Madrid", "1–1 (5–3 pen.)", "San Siro, Milan, Italy", [["1 (C)","Real Madrid",13,9,3,1,"+22","Champion"],["2 (RU)","Atlético Madrid",13,6,4,3,"+9","Runner-Up"],["3 (SF)","Bayern Munich",12,8,2,2,"+19","Semi-Finalist"],["4 (SF)","Manchester City",12,6,3,3,"+6","Semi-Finalist"]]],
+  ["2014–15", "FC Barcelona", "Juventus", "3–1", "Olympiastadion, Berlin, Germany", [["1 (C)","FC Barcelona",13,11,0,2,"+20","Champion"],["2 (RU)","Juventus",13,7,3,3,"+7","Runner-Up"],["3 (SF)","Real Madrid",12,8,2,2,"+15","Semi-Finalist"],["4 (SF)","Bayern Munich",12,8,1,3,"+20","Semi-Finalist"]]],
+  ["2013–14", "Real Madrid", "Atlético Madrid", "4–1 (a.e.t.)", "Estádio da Luz, Lisbon, Portugal", [["1 (C)","Real Madrid",13,11,1,1,"+31","Champion"],["2 (RU)","Atlético Madrid",13,9,3,1,"+16","Runner-Up"],["3 (SF)","Bayern Munich",12,7,2,3,"+11","Semi-Finalist"],["4 (SF)","Chelsea",12,6,2,4,"+8","Semi-Finalist"]]],
+  ["2012–13", "Bayern Munich", "Borussia Dortmund", "2–1", "Wembley Stadium, London, England", [["1 (C)","Bayern Munich",13,10,1,2,"+20","Champion"],["2 (RU)","Borussia Dortmund",13,7,4,2,"+10","Runner-Up"],["3 (SF)","Real Madrid",12,6,3,3,"+8","Semi-Finalist"],["4 (SF)","FC Barcelona",12,5,4,3,"+1","Semi-Finalist"]]],
+  ["2011–12", "Chelsea", "Bayern Munich", "1–1 (4–3 pen.)", "Allianz Arena, Munich, Germany", [["1 (C)","Chelsea",13,7,4,2,"+13","Champion"],["2 (RU)","Bayern Munich",13,8,2,3,"+12","Runner-Up"],["3 (SF)","Real Madrid",12,10,1,1,"+26","Semi-Finalist"],["4 (SF)","FC Barcelona",12,8,3,1,"+25","Semi-Finalist"]]],
+  ["2010–11", "FC Barcelona", "Manchester United", "3–1", "Wembley Stadium, London, England", [["1 (C)","FC Barcelona",13,9,3,1,"+21","Champion"],["2 (RU)","Manchester United",13,9,3,1,"+12","Runner-Up"],["3 (SF)","Real Madrid",12,8,3,1,"+19","Semi-Finalist"],["4 (SF)","Schalke 04",12,7,2,3,"+5","Semi-Finalist"]]],
+  ["2009–10", "Inter Milan", "Bayern Munich", "2–0", "Santiago Bernabéu, Madrid, Spain", [["1 (C)","Inter Milan",13,8,3,2,"+8","Champion"],["2 (RU)","Bayern Munich",13,7,1,5,"+6","Runner-Up"],["3 (SF)","FC Barcelona",12,6,4,2,"+10","Semi-Finalist"],["4 (SF)","Lyon",12,6,3,3,"+5","Semi-Finalist"]]],
+  ["2008–09", "FC Barcelona", "Manchester United", "2–0", "Stadio Olimpico, Rome, Italy", [["1 (C)","FC Barcelona",13,7,5,1,"+19","Champion"],["2 (RU)","Manchester United",13,6,6,1,"+10","Runner-Up"],["3 (SF)","Chelsea",12,5,6,1,"+8","Semi-Finalist"],["4 (SF)","Arsenal",12,5,4,3,"+6","Semi-Finalist"]]],
+  ["2007–08", "Manchester United", "Chelsea", "1–1 (6–5 pen.)", "Luzhniki Stadium, Moscow, Russia", [["1 (C)","Manchester United",13,9,4,0,"+14","Champion"],["2 (RU)","Chelsea",13,6,6,1,"+11","Runner-Up"],["3 (SF)","FC Barcelona",12,8,3,1,"+12","Semi-Finalist"],["4 (SF)","Liverpool",12,6,3,3,"+17","Semi-Finalist"]]],
+  ["2006–07", "AC Milan", "Liverpool", "2–1", "Olympic Stadium, Athens, Greece", [["1 (C)","AC Milan",13,7,3,3,"+10","Champion"],["2 (RU)","Liverpool",13,7,2,4,"+8","Runner-Up"],["3 (SF)","Manchester United",12,7,1,4,"+9","Semi-Finalist"],["4 (SF)","Chelsea",12,7,3,2,"+8","Semi-Finalist"]]],
+  ["2005–06", "FC Barcelona", "Arsenal", "2–1", "Stade de France, Saint-Denis, France", [["1 (C)","FC Barcelona",13,9,4,0,"+19","Champion"],["2 (RU)","Arsenal",13,8,4,1,"+11","Runner-Up"],["3 (SF)","AC Milan",12,5,5,2,"+8","Semi-Finalist"],["4 (SF)","Villarreal",12,3,7,2,"+2","Semi-Finalist"]]],
+  ["2004–05", "Liverpool", "AC Milan", "3–3 (3–2 pen.)", "Atatürk Olympic Stadium, Istanbul, Turkey", [["1 (C)","Liverpool",13,7,3,3,"+9","Champion"],["2 (RU)","AC Milan",13,9,2,2,"+13","Runner-Up"],["3 (SF)","Chelsea",12,6,2,4,"+9","Semi-Finalist"],["4 (SF)","PSV Eindhoven",12,6,3,3,"+4","Semi-Finalist"]]],
+  ["2003–04", "FC Porto", "AS Monaco", "3–0", "Arena AufSchalke, Gelsenkirchen, Germany", [["1 (C)","FC Porto",13,7,5,1,"+8","Champion"],["2 (RU)","AS Monaco",13,6,3,4,"+11","Runner-Up"],["3 (SF)","Chelsea",12,6,4,2,"+9","Semi-Finalist"],["4 (SF)","Deportivo La Coruña",12,5,3,4,"+2","Semi-Finalist"]]],
+  ["2002–03", "AC Milan", "Juventus", "0–0 (3–2 pen.)", "Old Trafford, Manchester, England", [["1 (C)","AC Milan",17,8,5,4,"+8","Champion"],["2 (RU)","Juventus",17,8,4,5,"+11","Runner-Up"],["3 (SF)","Real Madrid",16,7,5,4,"+11","Semi-Finalist"],["4 (SF)","Inter Milan",16,7,6,3,"+7","Semi-Finalist"]]],
+  ["2001–02", "Real Madrid", "Bayer Leverkusen", "2–1", "Hampden Park, Glasgow, Scotland", [["1 (C)","Real Madrid",17,12,3,2,"+21","Champion"],["2 (RU)","Bayer Leverkusen",17,8,4,5,"+2","Runner-Up"],["3 (SF)","Manchester United",16,7,6,3,"+14","Semi-Finalist"],["4 (SF)","FC Barcelona",16,8,4,4,"+9","Semi-Finalist"]]],
+  ["2000–01", "Bayern Munich", "Valencia", "1–1 (5–4 pen.)", "San Siro, Milan, Italy", [["1 (C)","Bayern Munich",17,11,4,2,"+12","Champion"],["2 (RU)","Valencia",17,7,8,2,"+11","Runner-Up"],["3 (SF)","Real Madrid",16,9,2,5,"+14","Semi-Finalist"],["4 (SF)","Leeds United",16,7,4,5,"+3","Semi-Finalist"]]],
+  ["1999–00", "Real Madrid", "Valencia", "3–0", "Stade de France, Saint-Denis, France", [["1 (C)","Real Madrid",17,10,3,4,"+12","Champion"],["2 (RU)","Valencia",17,8,4,5,"+7","Runner-Up"],["3 (SF)","Bayern Munich",16,8,5,3,"+9","Semi-Finalist"],["4 (SF)","FC Barcelona",16,10,3,3,"+18","Semi-Finalist"]]],
+  ["1998–99", "Manchester United", "Bayern Munich", "2–1", "Camp Nou, Barcelona, Spain", [["1 (C)","Manchester United",11,5,6,0,"+13","Champion"],["2 (RU)","Bayern Munich",11,5,4,2,"+8","Runner-Up"],["3 (SF)","Juventus",10,3,6,1,"+3","Semi-Finalist"],["4 (SF)","Dynamo Kyiv",10,5,3,2,"+8","Semi-Finalist"]]],
+  ["1997–98", "Real Madrid", "Juventus", "1–0", "Amsterdam Arena, Amsterdam, Netherlands", [["1 (C)","Real Madrid",11,7,3,1,"+16","Champion"],["2 (RU)","Juventus",11,6,1,4,"+8","Runner-Up"],["3 (SF)","Borussia Dortmund",10,6,2,2,"+11","Semi-Finalist"],["4 (SF)","AS Monaco",10,5,2,3,"+5","Semi-Finalist"]]],
+  ["1996–97", "Borussia Dortmund", "Juventus", "3–1", "Olympiastadion, Munich, Germany", [["1 (C)","Borussia Dortmund",11,8,1,2,"+11","Champion"],["2 (RU)","Juventus",11,8,2,1,"+15","Runner-Up"],["3 (SF)","Ajax",10,5,2,3,"+2","Semi-Finalist"],["4 (SF)","Manchester United",10,4,1,5,"-1","Semi-Finalist"]]],
+  ["1995–96", "Juventus", "Ajax", "1–1 (4–2 pen.)", "Stadio Olimpico, Rome, Italy", [["1 (C)","Juventus",11,6,2,3,"+10","Champion"],["2 (RU)","Ajax",11,8,2,1,"+17","Runner-Up"],["3 (SF)","Nantes",10,4,3,3,"+3","Semi-Finalist"],["4 (SF)","Panathinaikos",10,5,3,2,"+4","Semi-Finalist"]]],
+  ["1994–95", "Ajax", "AC Milan", "1–0", "Ernst-Happel-Stadion, Vienna, Austria", [["1 (C)","Ajax",11,7,4,0,"+14","Champion"],["2 (RU)","AC Milan",11,6,2,3,"+6","Runner-Up"],["3 (SF)","Bayern Munich",10,3,5,2,"+3","Semi-Finalist"],["4 (SF)","Paris Saint-Germain",10,7,1,2,"+9","Semi-Finalist"]]],
+  ["1993–94", "AC Milan", "FC Barcelona", "4–0", "Olympic Stadium, Athens, Greece", [["1 (C)","AC Milan",12,7,5,0,"+19","Champion"],["2 (RU)","FC Barcelona",12,8,3,1,"+16","Runner-Up"],["3 (SF)","AS Monaco",11,4,4,3,"+4","Semi-Finalist"],["4 (SF)","FC Porto",11,4,3,4,"+1","Semi-Finalist"]]],
+  ["1992–93", "Marseille", "AC Milan", "1–0", "Olympiastadion, Munich, Germany", [["1 (C)","Marseille",11,7,4,0,"+19","Champion"],["2 (RU)","AC Milan",11,10,0,1,"+22","Runner-Up"],["3 (Gr)","Rangers",10,6,4,0,"+11","Group Runner-Up"],["4 (Gr)","IFK Göteborg",10,7,0,3,"+8","Group Runner-Up"]]],
+  ["1991–92", "FC Barcelona", "Sampdoria", "1–0 (a.e.t.)", "Wembley Stadium, London, England", [["1 (C)","FC Barcelona",11,7,2,2,"+11","Champion"],["2 (RU)","Sampdoria",11,6,2,3,"+10","Runner-Up"],["3 (Gr)","Red Star Belgrade",10,6,0,4,"+10","Group Runner-Up"],["4 (Gr)","Sparta Prague",10,3,4,3,"+1","Group Runner-Up"]]],
+  ["1990–91", "Red Star Belgrade", "Marseille", "0–0 (5–3 pen.)", "Stadio San Nicola, Bari, Italy", [["1 (C)","Red Star Belgrade",9,5,4,0,"+12","Champion"],["2 (RU)","Marseille",9,6,2,1,"+14","Runner-Up"]]],
+  ["1989–90", "AC Milan", "Benfica", "1–0", "Praterstadion, Vienna, Austria", [["1 (C)","AC Milan",9,6,1,2,"+11","Champion"],["2 (RU)","Benfica",9,7,0,2,"+13","Runner-Up"]]],
+  ["1988–89", "AC Milan", "Steaua București", "4–0", "Camp Nou, Barcelona, Spain", [["1 (C)","AC Milan",9,5,3,1,"+15","Champion"],["2 (RU)","Steaua București",9,6,1,2,"+18","Runner-Up"]]],
+  ["1987–88", "PSV Eindhoven", "Benfica", "0–0 (6–5 pen.)", "Neckarstadion, Stuttgart, West Germany", [["1 (C)","PSV Eindhoven",9,3,5,1,"+4","Champion"],["2 (RU)","Benfica",9,5,3,1,"+11","Runner-Up"]]],
+  ["1986–87", "FC Porto", "Bayern Munich", "2–1", "Praterstadion, Vienna, Austria", [["1 (C)","FC Porto",9,7,1,1,"+15","Champion"],["2 (RU)","Bayern Munich",9,5,3,1,"+10","Runner-Up"]]],
+  ["1985–86", "Steaua București", "FC Barcelona", "0–0 (2–0 pen.)", "Ramón Sánchez Pizjuán, Seville, Spain", [["1 (C)","Steaua București",9,4,3,2,"+5","Champion"],["2 (RU)","FC Barcelona",9,4,2,3,"+3","Runner-Up"]]],
+  ["1984–85", "Juventus", "Liverpool", "1–0", "Heysel Stadium, Brussels, Belgium", [["1 (C)","Juventus",9,7,0,2,"+13","Champion"],["2 (RU)","Liverpool",9,6,1,2,"+11","Runner-Up"]]],
+  ["1983–84", "Liverpool", "AS Roma", "1–1 (4–2 pen.)", "Stadio Olimpico, Rome, Italy", [["1 (C)","Liverpool",9,6,3,0,"+11","Champion"],["2 (RU)","AS Roma",9,5,2,2,"+7","Runner-Up"]]],
+  ["1982–83", "Hamburger SV", "Juventus", "1–0", "Olympic Stadium, Athens, Greece", [["1 (C)","Hamburger SV",9,6,2,1,"+10","Champion"],["2 (RU)","Juventus",9,5,3,1,"+8","Runner-Up"]]],
+  ["1981–82", "Aston Villa", "Bayern Munich", "1–0", "De Kuip, Rotterdam, Netherlands", [["1 (C)","Aston Villa",9,6,2,1,"+9","Champion"],["2 (RU)","Bayern Munich",9,6,1,2,"+13","Runner-Up"]]],
+  ["1980–81", "Liverpool", "Real Madrid", "1–0", "Parc des Princes, Paris, France", [["1 (C)","Liverpool",9,6,3,0,"+20","Champion"],["2 (RU)","Real Madrid",9,6,1,2,"+10","Runner-Up"]]],
+  ["1979–80", "Nottingham Forest", "Hamburger SV", "1–0", "Santiago Bernabéu, Madrid, Spain", [["1 (C)","Nottingham Forest",9,6,1,2,"+7","Champion"],["2 (RU)","Hamburger SV",9,5,1,3,"+10","Runner-Up"]]],
+  ["1978–79", "Nottingham Forest", "Malmö FF", "1–0", "Olympiastadion, Munich, West Germany", [["1 (C)","Nottingham Forest",9,6,3,0,"+13","Champion"],["2 (RU)","Malmö FF",9,4,4,1,"+5","Runner-Up"]]],
+  ["1977–78", "Liverpool", "Club Brugge", "1–0", "Wembley Stadium, London, England", [["1 (C)","Liverpool",7,5,0,2,"+11","Champion"],["2 (RU)","Club Brugge",7,3,1,3,"+3","Runner-Up"]]],
+  ["1976–77", "Liverpool", "Borussia Mönchengladbach", "3–1", "Stadio Olimpico, Rome, Italy", [["1 (C)","Liverpool",9,7,0,2,"+14","Champion"],["2 (RU)","Borussia Mönchengladbach",9,5,2,2,"+7","Runner-Up"]]],
+  ["1975–76", "Bayern Munich", "Saint-Étienne", "1–0", "Hampden Park, Glasgow, Scotland", [["1 (C)","Bayern Munich",9,6,2,1,"+15","Champion"],["2 (RU)","Saint-Étienne",9,5,2,2,"+6","Runner-Up"]]],
+  ["1974–75", "Bayern Munich", "Leeds United", "2–0", "Parc des Princes, Paris, France", [["1 (C)","Bayern Munich",7,5,1,1,"+8","Champion"],["2 (RU)","Leeds United",7,4,2,1,"+7","Runner-Up"]]],
+  ["1973–74", "Bayern Munich", "Atlético Madrid", "1–1 / 4–0 (Replay)", "Heysel Stadium, Brussels, Belgium", [["1 (C)","Bayern Munich",10,6,2,2,"+13","Champion"],["2 (RU)","Atlético Madrid",10,5,3,2,"+4","Runner-Up"]]],
+  ["1972–73", "Ajax", "Juventus", "1–0", "Red Star Stadium, Belgrade, Yugoslavia", [["1 (C)","Ajax",7,5,1,1,"+8","Champion"],["2 (RU)","Juventus",7,3,2,2,"+2","Runner-Up"]]],
+  ["1971–72", "Ajax", "Inter Milan", "2–0", "De Kuip, Rotterdam, Netherlands", [["1 (C)","Ajax",9,7,2,0,"+10","Champion"],["2 (RU)","Inter Milan",9,4,3,2,"+4","Runner-Up"]]],
+  ["1970–71", "Ajax", "Panathinaikos", "2–0", "Wembley Stadium, London, England", [["1 (C)","Ajax",9,6,2,1,"+12","Champion"],["2 (RU)","Panathinaikos",9,4,2,3,"+3","Runner-Up"]]],
+  ["1969–70", "Feyenoord", "Celtic", "2–1 (a.e.t.)", "San Siro, Milan, Italy", [["1 (C)","Feyenoord",9,6,2,1,"+18","Champion"],["2 (RU)","Celtic",9,5,1,3,"+7","Runner-Up"]]],
+  ["1968–69", "AC Milan", "Ajax", "4–1", "Santiago Bernabéu, Madrid, Spain", [["1 (C)","AC Milan",7,4,1,2,"+7","Champion"],["2 (RU)","Ajax",8,5,0,3,"+7","Runner-Up"]]],
+  ["1967–68", "Manchester United", "Benfica", "4–1 (a.e.t.)", "Wembley Stadium, London, England", [["1 (C)","Manchester United",9,5,3,1,"+11","Champion"],["2 (RU)","Benfica",9,4,3,2,"+5","Runner-Up"]]],
+  ["1966–67", "Celtic", "Inter Milan", "2–1", "Estádio Nacional, Lisbon, Portugal", [["1 (C)","Celtic",9,7,1,1,"+11","Champion"],["2 (RU)","Inter Milan",10,6,3,1,"+8","Runner-Up"]]],
+  ["1965–66", "Real Madrid", "Partizan", "2–1", "Heysel Stadium, Brussels, Belgium", [["1 (C)","Real Madrid",9,5,2,2,"+11","Champion"],["2 (RU)","Partizan",9,4,1,4,"+5","Runner-Up"]]],
+  ["1964–65", "Inter Milan", "Benfica", "1–0", "San Siro, Milan, Italy", [["1 (C)","Inter Milan",7,5,0,2,"+7","Champion"],["2 (RU)","Benfica",9,6,2,1,"+15","Runner-Up"]]],
+  ["1963–64", "Inter Milan", "Real Madrid", "3–1", "Praterstadion, Vienna, Austria", [["1 (C)","Inter Milan",9,7,2,0,"+13","Champion"],["2 (RU)","Real Madrid",9,6,0,3,"+16","Runner-Up"]]],
+  ["1962–63", "AC Milan", "Benfica", "2–1", "Wembley Stadium, London, England", [["1 (C)","AC Milan",9,7,0,2,"+25","Champion"],["2 (RU)","Benfica",7,3,3,1,"+6","Runner-Up"]]],
+  ["1961–62", "Benfica", "Real Madrid", "5–3", "Olympic Stadium, Amsterdam, Netherlands", [["1 (C)","Benfica",7,4,1,2,"+11","Champion"],["2 (RU)","Real Madrid",10,8,0,2,"+23","Runner-Up"]]],
+  ["1960–61", "Benfica", "FC Barcelona", "3–2", "Wankdorf Stadium, Bern, Switzerland", [["1 (C)","Benfica",9,7,1,1,"+17","Champion"],["2 (RU)","FC Barcelona",10,6,2,2,"+11","Runner-Up"]]],
+  ["1959–60", "Real Madrid", "Eintracht Frankfurt", "7–3", "Hampden Park, Glasgow, Scotland", [["1 (C)","Real Madrid",7,6,0,1,"+21","Champion"],["2 (RU)","Eintracht Frankfurt",7,5,1,1,"+10","Runner-Up"]]],
+  ["1958–59", "Real Madrid", "Reims", "2–0", "Neckarstadion, Stuttgart, West Germany", [["1 (C)","Real Madrid",8,5,2,1,"+12","Champion"],["2 (RU)","Reims",9,6,1,2,"+14","Runner-Up"]]],
+  ["1957–58", "Real Madrid", "AC Milan", "3–2 (a.e.t.)", "Heysel Stadium, Brussels, Belgium", [["1 (C)","Real Madrid",7,5,1,1,"+19","Champion"],["2 (RU)","AC Milan",10,5,2,3,"+10","Runner-Up"]]],
+  ["1956–57", "Real Madrid", "Fiorentina", "2–0", "Santiago Bernabéu, Madrid, Spain", [["1 (C)","Real Madrid",8,6,1,1,"+10","Champion"],["2 (RU)","Fiorentina",7,4,2,1,"+4","Runner-Up"]]],
+  ["1955–56", "Real Madrid", "Reims", "4–3", "Parc des Princes, Paris, France", [["1 (C)","Real Madrid",7,5,0,2,"+10","Champion"],["2 (RU)","Reims",7,4,1,2,"+6","Runner-Up"]]]
+];
+
+// ----------------------------------------------------------------------------
+// D. UEFA EUROPA LEAGUE / UEFA CUP (1971–72 to 2025–26) — Every single year
+// ----------------------------------------------------------------------------
+const UEL_RAW = [
+  ["2025–26", "Aston Villa", "SC Freiburg", "3–0", "Tüpraş Stadium, Istanbul, Turkey"],
+  ["2024–25", "Tottenham Hotspur", "Manchester United", "1–0", "San Mamés, Bilbao, Spain"],
+  ["2023–24", "Atalanta", "Bayer Leverkusen", "3–0", "Aviva Stadium, Dublin, Ireland"],
+  ["2022–23", "Sevilla", "AS Roma", "1–1 (4–1 pen.)", "Puskás Aréna, Budapest, Hungary"],
+  ["2021–22", "Eintracht Frankfurt", "Rangers", "1–1 (5–4 pen.)", "Ramón Sánchez Pizjuán, Seville, Spain"],
+  ["2020–21", "Villarreal", "Manchester United", "1–1 (11–10 pen.)", "Stadion Gdańsk, Gdańsk, Poland"],
+  ["2019–20", "Sevilla", "Inter Milan", "3–2", "RheinEnergieStadion, Cologne, Germany"],
+  ["2018–19", "Chelsea", "Arsenal", "4–1", "Olympic Stadium, Baku, Azerbaijan"],
+  ["2017–18", "Atlético Madrid", "Marseille", "3–0", "Parc Olympique Lyonnais, Décines-Charpieu, France"],
+  ["2016–17", "Manchester United", "Ajax", "2–0", "Friends Arena, Solna, Sweden"],
+  ["2015–16", "Sevilla", "Liverpool", "3–1", "St. Jakob-Park, Basel, Switzerland"],
+  ["2014–15", "Sevilla", "Dnipro Dnipropetrovsk", "3–2", "National Stadium, Warsaw, Poland"],
+  ["2013–14", "Sevilla", "Benfica", "0–0 (4–2 pen.)", "Juventus Stadium, Turin, Italy"],
+  ["2012–13", "Chelsea", "Benfica", "2–1", "Amsterdam Arena, Amsterdam, Netherlands"],
+  ["2011–12", "Atlético Madrid", "Athletic Bilbao", "3–0", "Arena Națională, Bucharest, Romania"],
+  ["2010–11", "FC Porto", "Braga", "1–0", "Aviva Stadium, Dublin, Ireland"],
+  ["2009–10", "Atlético Madrid", "Fulham", "2–1 (a.e.t.)", "HSH Nordbank Arena, Hamburg, Germany"],
+  ["2008–09", "Shakhtar Donetsk", "Werder Bremen", "2–1 (a.e.t.)", "Şükrü Saracoğlu Stadium, Istanbul, Turkey"],
+  ["2007–08", "Zenit Saint Petersburg", "Rangers", "2–0", "City of Manchester Stadium, Manchester, England"],
+  ["2006–07", "Sevilla", "Espanyol", "2–2 (3–1 pen.)", "Hampden Park, Glasgow, Scotland"],
+  ["2005–06", "Sevilla", "Middlesbrough", "4–0", "Philips Stadion, Eindhoven, Netherlands"],
+  ["2004–05", "CSKA Moscow", "Sporting CP", "3–1", "Estádio José Alvalade, Lisbon, Portugal"],
+  ["2003–04", "Valencia", "Marseille", "2–0", "Ullevi, Gothenburg, Sweden"],
+  ["2002–03", "FC Porto", "Celtic", "3–2 (a.e.t.)", "Estadio de La Cartuja, Seville, Spain"],
+  ["2001–02", "Feyenoord", "Borussia Dortmund", "3–2", "De Kuip, Rotterdam, Netherlands"],
+  ["2000–01", "Liverpool", "Alavés", "5–4 (a.e.t.)", "Westfalenstadion, Dortmund, Germany"],
+  ["1999–00", "Galatasaray", "Arsenal", "0–0 (4–1 pen.)", "Parken Stadium, Copenhagen, Denmark"],
+  ["1998–99", "Parma", "Marseille", "3–0", "Luzhniki Stadium, Moscow, Russia"],
+  ["1997–98", "Inter Milan", "Lazio", "3–0", "Parc des Princes, Paris, France"],
+  ["1996–97", "Schalke 04", "Inter Milan", "1–1 (4–1 pen.)", "Two-legged Final (Gelsenkirchen / Milan)"],
+  ["1995–96", "Bayern Munich", "Bordeaux", "5–1 agg.", "Two-legged Final (Munich / Bordeaux)"],
+  ["1994–95", "Parma", "Juventus", "2–1 agg.", "Two-legged Final (Parma / Milan)"],
+  ["1993–94", "Inter Milan", "Casino Salzburg", "2–0 agg.", "Two-legged Final (Vienna / Milan)"],
+  ["1992–93", "Juventus", "Borussia Dortmund", "6–1 agg.", "Two-legged Final (Dortmund / Turin)"],
+  ["1991–92", "Ajax", "Torino", "2–2 agg. (away goals)", "Two-legged Final (Turin / Amsterdam)"],
+  ["1990–91", "Inter Milan", "AS Roma", "2–1 agg.", "Two-legged Final (Milan / Rome)"],
+  ["1989–90", "Juventus", "Fiorentina", "3–1 agg.", "Two-legged Final (Turin / Avellino)"],
+  ["1988–89", "Napoli", "VfB Stuttgart", "5–4 agg.", "Two-legged Final (Naples / Stuttgart)"],
+  ["1987–88", "Bayer Leverkusen", "Espanyol", "3–3 (3–2 pen.)", "Two-legged Final (Barcelona / Leverkusen)"],
+  ["1986–87", "IFK Göteborg", "Dundee United", "2–1 agg.", "Two-legged Final (Gothenburg / Dundee)"],
+  ["1985–86", "Real Madrid", "1. FC Köln", "5–3 agg.", "Two-legged Final (Madrid / West Berlin)"],
+  ["1984–85", "Real Madrid", "Videoton", "3–1 agg.", "Two-legged Final (Székesfehérvár / Madrid)"],
+  ["1983–84", "Tottenham Hotspur", "Anderlecht", "2–2 (4–3 pen.)", "Two-legged Final (Brussels / London)"],
+  ["1982–83", "Anderlecht", "Benfica", "2–1 agg.", "Two-legged Final (Brussels / Lisbon)"],
+  ["1981–82", "IFK Göteborg", "Hamburger SV", "4–0 agg.", "Two-legged Final (Gothenburg / Hamburg)"],
+  ["1980–81", "Ipswich Town", "AZ Alkmaar", "5–4 agg.", "Two-legged Final (Ipswich / Amsterdam)"],
+  ["1979–80", "Eintracht Frankfurt", "Borussia Mönchengladbach", "3–3 agg. (away goals)", "Two-legged Final (M'gladbach / Frankfurt)"],
+  ["1978–79", "Borussia Mönchengladbach", "Red Star Belgrade", "2–1 agg.", "Two-legged Final (Belgrade / Düsseldorf)"],
+  ["1977–78", "PSV Eindhoven", "Bastia", "3–0 agg.", "Two-legged Final (Bastia / Eindhoven)"],
+  ["1976–77", "Juventus", "Athletic Bilbao", "2–2 agg. (away goals)", "Two-legged Final (Turin / Bilbao)"],
+  ["1975–76", "Liverpool", "Club Brugge", "4–3 agg.", "Two-legged Final (Liverpool / Bruges)"],
+  ["1974–75", "Borussia Mönchengladbach", "Twente", "5–1 agg.", "Two-legged Final (Düsseldorf / Enschede)"],
+  ["1973–74", "Feyenoord", "Tottenham Hotspur", "4–2 agg.", "Two-legged Final (London / Rotterdam)"],
+  ["1972–73", "Liverpool", "Borussia Mönchengladbach", "3–2 agg.", "Two-legged Final (Liverpool / M'gladbach)"],
+  ["1971–72", "Tottenham Hotspur", "Wolverhampton Wanderers", "3–2 agg.", "Two-legged Final (Wolverhampton / London)"]
+];
+
+// ----------------------------------------------------------------------------
+// E. UEFA CONFERENCE LEAGUE (2021–22 to 2025–26) — Every single year
+// ----------------------------------------------------------------------------
+const UECL_RAW = [
+  ["2025–26", "Crystal Palace", "Rayo Vallecano", "1–0", "Red Bull Arena, Leipzig, Germany"],
+  ["2024–25", "Chelsea", "Real Betis", "4–1", "Wrocław Stadium, Wrocław, Poland"],
+  ["2023–24", "Olympiacos", "Fiorentina", "1–0 (a.e.t.)", "Agia Sophia Stadium, Athens, Greece"],
+  ["2022–23", "West Ham United", "Fiorentina", "2–1", "Fortuna Arena, Prague, Czechia"],
+  ["2021–22", "AS Roma", "Feyenoord", "1–0", "Arena Kombëtare, Tirana, Albania"]
+];
+
+// ----------------------------------------------------------------------------
+// F. PREMIER LEAGUE (1992–93 to 2025–26) — Every single season
+// Format: [season, champion, runnerUp, third, fourth, championPts, notes]
+// ----------------------------------------------------------------------------
+const EPL_RAW = [
+  ["2025–26", "Arsenal", "Manchester City", "Manchester United", "Aston Villa", "85 pts", "England • 38 Matchdays (85 pts)"],
+  ["2024–25", "Liverpool", "Arsenal", "Manchester City", "Chelsea", "84 pts", "England • 38 Matchdays (84 pts)"],
+  ["2023–24", "Manchester City", "Arsenal", "Liverpool", "Aston Villa", "91 pts", "England • Record 4th Consecutive Title"],
+  ["2022–23", "Manchester City", "Arsenal", "Manchester United", "Newcastle United", "89 pts", "England • Treble-Winning Season"],
+  ["2021–22", "Manchester City", "Liverpool", "Chelsea", "Tottenham Hotspur", "93 pts", "England • 38 Matchdays (93 pts)"],
+  ["2020–21", "Manchester City", "Manchester United", "Liverpool", "Chelsea", "86 pts", "England • 38 Matchdays (86 pts)"],
+  ["2019–20", "Liverpool", "Manchester City", "Manchester United", "Chelsea", "99 pts", "England • First Title in 30 Years"],
+  ["2018–19", "Manchester City", "Liverpool", "Chelsea", "Tottenham Hotspur", "98 pts", "England • 98 pts vs Liverpool 97 pts"],
+  ["2017–18", "Manchester City", "Manchester United", "Tottenham Hotspur", "Liverpool", "100 pts", "England • Historic Centurions (100 pts)"],
+  ["2016–17", "Chelsea", "Tottenham Hotspur", "Manchester City", "Liverpool", "93 pts", "England • 30 Wins in 38 Games"],
+  ["2015–16", "Leicester City", "Arsenal", "Tottenham Hotspur", "Manchester City", "81 pts", "England • 5000–1 Fairytale Champions"],
+  ["2014–15", "Chelsea", "Manchester City", "Arsenal", "Manchester United", "87 pts", "England • 38 Matchdays (87 pts)"],
+  ["2013–14", "Manchester City", "Liverpool", "Chelsea", "Arsenal", "86 pts", "England • 102 Goals Scored"],
+  ["2012–13", "Manchester United", "Manchester City", "Chelsea", "Arsenal", "89 pts", "England • Sir Alex Ferguson Final Season"],
+  ["2011–12", "Manchester City", "Manchester United", "Arsenal", "Tottenham Hotspur", "89 pts", "England • Won on Goal Difference (93:20)"],
+  ["2010–11", "Manchester United", "Chelsea", "Manchester City", "Arsenal", "80 pts", "England • Record 19th English League Title"],
+  ["2009–10", "Chelsea", "Manchester United", "Arsenal", "Tottenham Hotspur", "86 pts", "England • 103 Goals Scored"],
+  ["2008–09", "Manchester United", "Liverpool", "Chelsea", "Arsenal", "90 pts", "England • 3rd Consecutive Title"],
+  ["2007–08", "Manchester United", "Chelsea", "Arsenal", "Liverpool", "87 pts", "England • Premier League & UCL Double"],
+  ["2006–07", "Manchester United", "Chelsea", "Liverpool", "Arsenal", "89 pts", "England • 38 Matchdays (89 pts)"],
+  ["2005–06", "Chelsea", "Manchester United", "Liverpool", "Arsenal", "91 pts", "England • Back-to-Back Champions"],
+  ["2004–05", "Chelsea", "Arsenal", "Manchester United", "Everton", "95 pts", "England • Only 15 Goals Conceded"],
+  ["2003–04", "Arsenal", "Chelsea", "Manchester United", "Liverpool", "90 pts", "England • The Invincibles (26W 12D 0L)"],
+  ["2002–03", "Manchester United", "Arsenal", "Newcastle United", "Chelsea", "83 pts", "England • 38 Matchdays (83 pts)"],
+  ["2001–02", "Arsenal", "Liverpool", "Manchester United", "Newcastle United", "87 pts", "England • Domestic Double"],
+  ["2000–01", "Manchester United", "Arsenal", "Liverpool", "Leeds United", "80 pts", "England • 3rd Consecutive Title"],
+  ["1999–00", "Manchester United", "Arsenal", "Leeds United", "Liverpool", "91 pts", "England • 18-Point Winning Margin"],
+  ["1998–99", "Manchester United", "Arsenal", "Chelsea", "Leeds United", "79 pts", "England • Continental Treble"],
+  ["1997–98", "Arsenal", "Manchester United", "Liverpool", "Chelsea", "78 pts", "England • Wenger's First Title"],
+  ["1996–97", "Manchester United", "Newcastle United", "Arsenal", "Liverpool", "75 pts", "England • 38 Matchdays (75 pts)"],
+  ["1995–96", "Manchester United", "Newcastle United", "Liverpool", "Aston Villa", "82 pts", "England • First 38-Game Season"],
+  ["1994–95", "Blackburn Rovers", "Manchester United", "Nottingham Forest", "Liverpool", "89 pts", "England • 42 Matchdays (89 pts)"],
+  ["1993–94", "Manchester United", "Blackburn Rovers", "Newcastle United", "Arsenal", "92 pts", "England • 42 Matchdays (92 pts)"],
+  ["1992–93", "Manchester United", "Aston Villa", "Norwich City", "Blackburn Rovers", "84 pts", "England • Inaugural Premier League Season"]
+];
+
+// ----------------------------------------------------------------------------
+// G. LA LIGA (1929 to 2025–26) — Every single season (including 1936–39 Civil War)
+// ----------------------------------------------------------------------------
+const LALIGA_RAW = [
+  ["2025–26", "FC Barcelona", "Real Madrid", "Villarreal", "Atlético Madrid", "94 pts"],
+  ["2024–25", "FC Barcelona", "Real Madrid", "Atlético Madrid", "Athletic Bilbao", "88 pts"],
+  ["2023–24", "Real Madrid", "FC Barcelona", "Girona", "Atlético Madrid", "95 pts"],
+  ["2022–23", "FC Barcelona", "Real Madrid", "Atlético Madrid", "Real Sociedad", "88 pts"],
+  ["2021–22", "Real Madrid", "FC Barcelona", "Atlético Madrid", "Sevilla", "86 pts"],
+  ["2020–21", "Atlético Madrid", "Real Madrid", "FC Barcelona", "Sevilla", "86 pts"],
+  ["2019–20", "Real Madrid", "FC Barcelona", "Atlético Madrid", "Sevilla", "87 pts"],
+  ["2018–19", "FC Barcelona", "Atlético Madrid", "Real Madrid", "Valencia", "87 pts"],
+  ["2017–18", "FC Barcelona", "Atlético Madrid", "Real Madrid", "Valencia", "93 pts"],
+  ["2016–17", "Real Madrid", "FC Barcelona", "Atlético Madrid", "Sevilla", "93 pts"],
+  ["2015–16", "FC Barcelona", "Real Madrid", "Atlético Madrid", "Villarreal", "91 pts"],
+  ["2014–15", "FC Barcelona", "Real Madrid", "Atlético Madrid", "Valencia", "94 pts"],
+  ["2013–14", "Atlético Madrid", "FC Barcelona", "Real Madrid", "Athletic Bilbao", "90 pts"],
+  ["2012–13", "FC Barcelona", "Real Madrid", "Atlético Madrid", "Real Sociedad", "100 pts"],
+  ["2011–12", "Real Madrid", "FC Barcelona", "Valencia", "Málaga", "100 pts"],
+  ["2010–11", "FC Barcelona", "Real Madrid", "Valencia", "Villarreal", "96 pts"],
+  ["2009–10", "FC Barcelona", "Real Madrid", "Valencia", "Sevilla", "99 pts"],
+  ["2008–09", "FC Barcelona", "Real Madrid", "Sevilla", "Atlético Madrid", "87 pts"],
+  ["2007–08", "Real Madrid", "Villarreal", "FC Barcelona", "Atlético Madrid", "85 pts"],
+  ["2006–07", "Real Madrid", "FC Barcelona", "Sevilla", "Valencia", "76 pts"],
+  ["2005–06", "FC Barcelona", "Real Madrid", "Valencia", "Osasuna", "82 pts"],
+  ["2004–05", "FC Barcelona", "Real Madrid", "Villarreal", "Real Betis", "84 pts"],
+  ["2003–04", "Valencia", "FC Barcelona", "Deportivo La Coruña", "Real Madrid", "77 pts"],
+  ["2002–03", "Real Madrid", "Real Sociedad", "Deportivo La Coruña", "Celta Vigo", "78 pts"],
+  ["2001–02", "Valencia", "Deportivo La Coruña", "Real Madrid", "FC Barcelona", "75 pts"],
+  ["2000–01", "Real Madrid", "Deportivo La Coruña", "Mallorca", "FC Barcelona", "80 pts"],
+  ["1999–00", "Deportivo La Coruña", "FC Barcelona", "Valencia", "Real Zaragoza", "69 pts"],
+  ["1998–99", "FC Barcelona", "Real Madrid", "Mallorca", "Valencia", "79 pts"],
+  ["1997–98", "FC Barcelona", "Athletic Bilbao", "Real Sociedad", "Real Madrid", "74 pts"],
+  ["1996–97", "Real Madrid", "FC Barcelona", "Deportivo La Coruña", "Real Betis", "92 pts"],
+  ["1995–96", "Atlético Madrid", "Valencia", "FC Barcelona", "Espanyol", "87 pts"],
+  ["1994–95", "Real Madrid", "Deportivo La Coruña", "Real Betis", "FC Barcelona", "55 pts"],
+  ["1993–94", "FC Barcelona", "Deportivo La Coruña", "Real Zaragoza", "Real Madrid", "56 pts"],
+  ["1992–93", "FC Barcelona", "Real Madrid", "Deportivo La Coruña", "Valencia", "58 pts"],
+  ["1991–92", "FC Barcelona", "Real Madrid", "Atlético Madrid", "Valencia", "55 pts"],
+  ["1990–91", "FC Barcelona", "Atlético Madrid", "Real Madrid", "Osasuna", "57 pts"],
+  ["1989–90", "Real Madrid", "Valencia", "FC Barcelona", "Atlético Madrid", "62 pts"],
+  ["1988–89", "Real Madrid", "FC Barcelona", "Valencia", "Atlético Madrid", "62 pts"],
+  ["1987–88", "Real Madrid", "Real Sociedad", "Atlético Madrid", "Athletic Bilbao", "62 pts"],
+  ["1986–87", "Real Madrid", "FC Barcelona", "Espanyol", "Sporting Gijón", "66 pts"],
+  ["1985–86", "Real Madrid", "FC Barcelona", "Athletic Bilbao", "Real Zaragoza", "56 pts"],
+  ["1984–85", "FC Barcelona", "Atlético Madrid", "Athletic Bilbao", "Sporting Gijón", "53 pts"],
+  ["1983–84", "Athletic Bilbao", "Real Madrid", "FC Barcelona", "Atlético Madrid", "49 pts"],
+  ["1982–83", "Athletic Bilbao", "Real Madrid", "Atlético Madrid", "FC Barcelona", "50 pts"],
+  ["1981–82", "Real Sociedad", "FC Barcelona", "Real Madrid", "Athletic Bilbao", "47 pts"],
+  ["1980–81", "Real Sociedad", "Real Madrid", "Atlético Madrid", "Valencia", "45 pts"],
+  ["1979–80", "Real Madrid", "Real Sociedad", "Sporting Gijón", "FC Barcelona", "53 pts"],
+  ["1978–79", "Real Madrid", "Sporting Gijón", "Atlético Madrid", "Real Sociedad", "47 pts"],
+  ["1977–78", "Real Madrid", "FC Barcelona", "Athletic Bilbao", "Valencia", "47 pts"],
+  ["1976–77", "Atlético Madrid", "FC Barcelona", "Athletic Bilbao", "Las Palmas", "46 pts"],
+  ["1975–76", "Real Madrid", "FC Barcelona", "Atlético Madrid", "Espanyol", "48 pts"],
+  ["1974–75", "Real Madrid", "Real Zaragoza", "FC Barcelona", "Real Sociedad", "50 pts"],
+  ["1973–74", "FC Barcelona", "Atlético Madrid", "Real Zaragoza", "Real Sociedad", "50 pts"],
+  ["1972–73", "Atlético Madrid", "FC Barcelona", "Espanyol", "Real Madrid", "48 pts"],
+  ["1971–72", "Real Madrid", "Valencia", "FC Barcelona", "Atlético Madrid", "47 pts"],
+  ["1970–71", "Valencia", "FC Barcelona", "Atlético Madrid", "Real Madrid", "43 pts"],
+  ["1969–70", "Atlético Madrid", "Athletic Bilbao", "Sevilla", "Real Madrid", "42 pts"],
+  ["1968–69", "Real Madrid", "Las Palmas", "FC Barcelona", "Sabadell", "47 pts"],
+  ["1967–68", "Real Madrid", "FC Barcelona", "Las Palmas", "Valencia", "42 pts"],
+  ["1966–67", "Real Madrid", "FC Barcelona", "Espanyol", "Atlético Madrid", "47 pts"],
+  ["1965–66", "Atlético Madrid", "Real Madrid", "FC Barcelona", "Real Zaragoza", "44 pts"],
+  ["1964–65", "Real Madrid", "Atlético Madrid", "Real Zaragoza", "Valencia", "47 pts"],
+  ["1963–64", "Real Madrid", "FC Barcelona", "Real Betis", "Real Zaragoza", "46 pts"],
+  ["1962–63", "Real Madrid", "Atlético Madrid", "Real Oviedo", "Real Valladolid", "49 pts"],
+  ["1961–62", "Real Madrid", "FC Barcelona", "Atlético Madrid", "Real Zaragoza", "43 pts"],
+  ["1960–61", "Real Madrid", "Atlético Madrid", "Real Zaragoza", "FC Barcelona", "52 pts"],
+  ["1959–60", "FC Barcelona", "Real Madrid", "Athletic Bilbao", "Sevilla", "46 pts"],
+  ["1958–59", "FC Barcelona", "Real Madrid", "Athletic Bilbao", "Valencia", "51 pts"],
+  ["1957–58", "Real Madrid", "Atlético Madrid", "FC Barcelona", "Valencia", "45 pts"],
+  ["1956–57", "Real Madrid", "Sevilla", "FC Barcelona", "Athletic Bilbao", "44 pts"],
+  ["1955–56", "Athletic Bilbao", "FC Barcelona", "Real Madrid", "Sevilla", "48 pts"],
+  ["1954–55", "Real Madrid", "FC Barcelona", "Athletic Bilbao", "Sevilla", "46 pts"],
+  ["1953–54", "Real Madrid", "FC Barcelona", "Valencia", "Espanyol", "40 pts"],
+  ["1952–53", "FC Barcelona", "Valencia", "Real Madrid", "Espanyol", "42 pts"],
+  ["1951–52", "FC Barcelona", "Athletic Bilbao", "Real Madrid", "Atlético Madrid", "43 pts"],
+  ["1950–51", "Atlético Madrid", "Sevilla", "Valencia", "FC Barcelona", "40 pts"],
+  ["1949–50", "Atlético Madrid", "Deportivo La Coruña", "Valencia", "Real Madrid", "33 pts"],
+  ["1948–49", "FC Barcelona", "Valencia", "Real Madrid", "Atlético Madrid", "37 pts"],
+  ["1947–48", "FC Barcelona", "Valencia", "Atlético Madrid", "Celta Vigo", "37 pts"],
+  ["1946–47", "Valencia", "Athletic Bilbao", "Atlético Madrid", "FC Barcelona", "34 pts"],
+  ["1945–46", "Sevilla", "FC Barcelona", "Athletic Bilbao", "Real Madrid", "36 pts"],
+  ["1944–45", "FC Barcelona", "Real Madrid", "Atlético Aviación", "Real Oviedo", "39 pts"],
+  ["1943–44", "Valencia", "Atlético Aviación", "Sevilla", "Real Oviedo", "40 pts"],
+  ["1942–43", "Athletic Bilbao", "Sevilla", "FC Barcelona", "Castellón", "36 pts"],
+  ["1941–42", "Valencia", "Real Madrid", "Atlético Aviación", "Deportivo La Coruña", "40 pts"],
+  ["1940–41", "Atlético Aviación", "Athletic Bilbao", "Valencia", "FC Barcelona", "33 pts"],
+  ["1939–40", "Atlético Aviación", "Sevilla", "Athletic Bilbao", "Real Madrid", "29 pts"],
+  ["1936–39", "Suspended (Spanish Civil War)", "—", "—", "—", "—"],
+  ["1935–36", "Athletic Bilbao", "Real Madrid", "Real Oviedo", "Racing Santander", "31 pts"],
+  ["1934–35", "Real Betis", "Real Madrid", "Real Oviedo", "Athletic Bilbao", "34 pts"],
+  ["1933–34", "Athletic Bilbao", "Real Madrid", "Racing Santander", "Real Betis", "24 pts"],
+  ["1932–33", "Real Madrid", "Athletic Bilbao", "Espanyol", "FC Barcelona", "28 pts"],
+  ["1931–32", "Real Madrid", "Athletic Bilbao", "FC Barcelona", "Racing Santander", "28 pts"],
+  ["1930–31", "Athletic Bilbao", "Racing Santander", "Real Sociedad", "FC Barcelona", "22 pts"],
+  ["1929–30", "Athletic Bilbao", "FC Barcelona", "Arenas Getxo", "Espanyol", "30 pts"],
+  ["1929", "FC Barcelona", "Real Madrid", "Athletic Bilbao", "Real Sociedad", "25 pts"]
+];
+
+// ----------------------------------------------------------------------------
+// H. LIGUE 1 (1932–33 to 2025–26) — Every single season
+// ----------------------------------------------------------------------------
+const LIGUE1_RAW = [
+  ["2025–26", "Paris Saint-Germain", "Lens", "Lille", "Lyon", "82 pts"],
+  ["2024–25", "Paris Saint-Germain", "Marseille", "AS Monaco", "Nice", "84 pts"],
+  ["2023–24", "Paris Saint-Germain", "AS Monaco", "Brest", "Lille", "76 pts"],
+  ["2022–23", "Paris Saint-Germain", "Lens", "Marseille", "Rennes", "85 pts"],
+  ["2021–22", "Paris Saint-Germain", "Marseille", "AS Monaco", "Rennes", "86 pts"],
+  ["2020–21", "Lille", "Paris Saint-Germain", "AS Monaco", "Lyon", "83 pts"],
+  ["2019–20", "Paris Saint-Germain", "Marseille", "Rennes", "Lille", "68 pts"],
+  ["2018–19", "Paris Saint-Germain", "Lille", "Lyon", "Saint-Étienne", "91 pts"],
+  ["2017–18", "Paris Saint-Germain", "AS Monaco", "Lyon", "Marseille", "93 pts"],
+  ["2016–17", "AS Monaco", "Paris Saint-Germain", "Nice", "Lyon", "95 pts"],
+  ["2015–16", "Paris Saint-Germain", "Lyon", "AS Monaco", "Nice", "96 pts"],
+  ["2014–15", "Paris Saint-Germain", "Lyon", "AS Monaco", "Marseille", "83 pts"],
+  ["2013–14", "Paris Saint-Germain", "AS Monaco", "Lille", "Saint-Étienne", "89 pts"],
+  ["2012–13", "Paris Saint-Germain", "Marseille", "Lyon", "Nice", "83 pts"],
+  ["2011–12", "Montpellier", "Paris Saint-Germain", "Lille", "Lyon", "82 pts"],
+  ["2010–11", "Lille", "Marseille", "Lyon", "Paris Saint-Germain", "76 pts"],
+  ["2009–10", "Marseille", "Lyon", "Auxerre", "Lille", "78 pts"],
+  ["2008–09", "Bordeaux", "Marseille", "Lyon", "Toulouse", "80 pts"],
+  ["2007–08", "Lyon", "Bordeaux", "Marseille", "Nancy", "79 pts"],
+  ["2006–07", "Lyon", "Marseille", "Toulouse", "Rennes", "81 pts"],
+  ["2005–06", "Lyon", "Bordeaux", "Lille", "Lens", "84 pts"],
+  ["2004–05", "Lyon", "Lille", "AS Monaco", "Rennes", "79 pts"],
+  ["2003–04", "Lyon", "Paris Saint-Germain", "AS Monaco", "Auxerre", "79 pts"],
+  ["2002–03", "Lyon", "AS Monaco", "Marseille", "Bordeaux", "68 pts"],
+  ["2001–02", "Lyon", "Lens", "Auxerre", "Paris Saint-Germain", "66 pts"],
+  ["2000–01", "Nantes", "Lyon", "Lille", "Bordeaux", "68 pts"],
+  ["1999–00", "AS Monaco", "Paris Saint-Germain", "Lyon", "Bordeaux", "65 pts"],
+  ["1998–99", "Bordeaux", "Marseille", "Lyon", "AS Monaco", "72 pts"],
+  ["1997–98", "Lens", "Metz", "AS Monaco", "Marseille", "68 pts"],
+  ["1996–97", "AS Monaco", "Paris Saint-Germain", "Nantes", "Bordeaux", "79 pts"],
+  ["1995–96", "Auxerre", "Paris Saint-Germain", "AS Monaco", "Metz", "72 pts"],
+  ["1994–95", "Nantes", "Lyon", "Paris Saint-Germain", "Auxerre", "79 pts"],
+  ["1993–94", "Paris Saint-Germain", "Marseille", "Auxerre", "Bordeaux", "59 pts"],
+  ["1992–93", "Title Stripped (Marseille)", "Paris Saint-Germain", "AS Monaco", "Bordeaux", "55 pts"],
+  ["1991–92", "Marseille", "AS Monaco", "Paris Saint-Germain", "Auxerre", "58 pts"],
+  ["1990–91", "Marseille", "AS Monaco", "Auxerre", "Cannes", "55 pts"],
+  ["1989–90", "Marseille", "Bordeaux", "AS Monaco", "Sochaux", "53 pts"],
+  ["1988–89", "Marseille", "Paris Saint-Germain", "AS Monaco", "Sochaux", "73 pts"],
+  ["1987–88", "AS Monaco", "Bordeaux", "Montpellier", "Saint-Étienne", "52 pts"],
+  ["1986–87", "Bordeaux", "Marseille", "Toulouse", "Auxerre", "53 pts"],
+  ["1985–86", "Paris Saint-Germain", "Nantes", "Bordeaux", "Toulouse", "56 pts"],
+  ["1984–85", "Bordeaux", "Nantes", "AS Monaco", "Auxerre", "59 pts"],
+  ["1983–84", "Bordeaux", "AS Monaco", "Auxerre", "Paris Saint-Germain", "54 pts"],
+  ["1982–83", "Nantes", "Bordeaux", "Paris Saint-Germain", "Lens", "58 pts"],
+  ["1981–82", "AS Monaco", "Saint-Étienne", "Sochaux", "Bordeaux", "55 pts"],
+  ["1980–81", "Saint-Étienne", "Nantes", "Bordeaux", "AS Monaco", "57 pts"],
+  ["1979–80", "Nantes", "Sochaux", "Saint-Étienne", "AS Monaco", "57 pts"],
+  ["1978–79", "Strasbourg", "Nantes", "Saint-Étienne", "AS Monaco", "56 pts"],
+  ["1977–78", "AS Monaco", "Nantes", "Strasbourg", "Marseille", "53 pts"],
+  ["1976–77", "Nantes", "Lens", "Bastia", "Nancy", "58 pts"],
+  ["1975–76", "Saint-Étienne", "Nice", "Sochaux", "Nantes", "57 pts"],
+  ["1974–75", "Saint-Étienne", "Marseille", "Lyon", "Nîmes", "58 pts"],
+  ["1973–74", "Saint-Étienne", "Nantes", "Lyon", "Angers", "66 pts"],
+  ["1972–73", "Nantes", "Nice", "Marseille", "Saint-Étienne", "55 pts"],
+  ["1971–72", "Marseille", "Nîmes", "Sochaux", "Angers", "56 pts"],
+  ["1970–71", "Marseille", "Saint-Étienne", "Nantes", "Nîmes", "55 pts"],
+  ["1969–70", "Saint-Étienne", "Marseille", "Sedan", "Angers", "56 pts"],
+  ["1968–69", "Saint-Étienne", "Bordeaux", "Metz", "Rouen", "53 pts"],
+  ["1967–68", "Saint-Étienne", "Nice", "Sochaux", "Marseille", "57 pts"],
+  ["1966–67", "Saint-Étienne", "Nantes", "Angers", "Bordeaux", "54 pts"],
+  ["1965–66", "Nantes", "Bordeaux", "Valenciennes", "Toulouse", "60 pts"],
+  ["1964–65", "Nantes", "Bordeaux", "Valenciennes", "Rennes", "43 pts"],
+  ["1963–64", "Saint-Étienne", "AS Monaco", "Lens", "Lyon", "44 pts"],
+  ["1962–63", "AS Monaco", "Reims", "Sedan", "Bordeaux", "50 pts"],
+  ["1961–62", "Reims", "RC Paris", "Nîmes", "Nancy", "48 pts"],
+  ["1960–61", "AS Monaco", "RC Paris", "Reims", "Rouen", "57 pts"],
+  ["1959–60", "Reims", "Nîmes", "RC Paris", "AS Monaco", "60 pts"],
+  ["1958–59", "Nice", "Nîmes", "RC Paris", "Reims", "56 pts"],
+  ["1957–58", "Reims", "Nîmes", "AS Monaco", "Angers", "48 pts"],
+  ["1956–57", "Saint-Étienne", "Lens", "Reims", "RC Paris", "49 pts"],
+  ["1955–56", "Nice", "Lens", "AS Monaco", "Saint-Étienne", "43 pts"],
+  ["1954–55", "Reims", "Toulouse", "Lens", "Strasbourg", "44 pts"],
+  ["1953–54", "Lille", "Reims", "Bordeaux", "Toulouse", "47 pts"],
+  ["1952–53", "Reims", "Sochaux", "Bordeaux", "Lille", "48 pts"],
+  ["1951–52", "Nice", "Bordeaux", "Lille", "Reims", "46 pts"],
+  ["1950–51", "Nice", "Lille", "Le Havre", "Reims", "41 pts"],
+  ["1949–50", "Bordeaux", "Lille", "Reims", "Toulouse", "51 pts"],
+  ["1948–49", "Reims", "Lille", "Marseille", "Rennes", "48 pts"],
+  ["1947–48", "Marseille", "Lille", "Reims", "Saint-Étienne", "48 pts"],
+  ["1946–47", "Roubaix-Tourcoing", "Reims", "Strasbourg", "Lille", "53 pts"],
+  ["1945–46", "Lille", "Saint-Étienne", "Roubaix-Tourcoing", "Reims", "45 pts"],
+  ["1939–45", "Suspended (World War II)", "—", "—", "—", "—"],
+  ["1938–39", "Sète", "Marseille", "RC Paris", "Saint-Étienne", "42 pts"],
+  ["1937–38", "Sochaux", "Marseille", "Sète", "RC Paris", "44 pts"],
+  ["1936–37", "Marseille", "Sochaux", "RC Paris", "Rouen", "38 pts"],
+  ["1935–36", "RC Paris", "Lille", "Strasbourg", "Sochaux", "44 pts"],
+  ["1934–35", "Sochaux", "Strasbourg", "RC Paris", "Sète", "48 pts"],
+  ["1933–34", "Sète", "Fives", "Marseille", "Lille", "34 pts"],
+  ["1932–33", "Olympique Lillois", "Cannes", "Antibes", "Sochaux", "Final 4–3"]
+];
+
+// ----------------------------------------------------------------------------
+// I. SERIE A (1898 to 2025–26) — Every single season
+// ----------------------------------------------------------------------------
+const SERIEA_RAW = [
+  ["2025–26", "Inter Milan", "Napoli", "AS Roma", "Como", "87 pts"],
+  ["2024–25", "Napoli", "Inter Milan", "Atalanta", "Juventus", "82 pts"],
+  ["2023–24", "Inter Milan", "AC Milan", "Juventus", "Atalanta", "94 pts"],
+  ["2022–23", "Napoli", "Lazio", "Inter Milan", "AC Milan", "90 pts"],
+  ["2021–22", "AC Milan", "Inter Milan", "Napoli", "Juventus", "86 pts"],
+  ["2020–21", "Inter Milan", "AC Milan", "Atalanta", "Juventus", "91 pts"],
+  ["2019–20", "Juventus", "Inter Milan", "Atalanta", "Lazio", "83 pts"],
+  ["2018–19", "Juventus", "Napoli", "Atalanta", "Inter Milan", "90 pts"],
+  ["2017–18", "Juventus", "Napoli", "AS Roma", "Inter Milan", "95 pts"],
+  ["2016–17", "Juventus", "AS Roma", "Napoli", "Atalanta", "91 pts"],
+  ["2015–16", "Juventus", "Napoli", "AS Roma", "Inter Milan", "91 pts"],
+  ["2014–15", "Juventus", "AS Roma", "Lazio", "Fiorentina", "87 pts"],
+  ["2013–14", "Juventus", "AS Roma", "Napoli", "Fiorentina", "102 pts"],
+  ["2012–13", "Juventus", "Napoli", "AC Milan", "Fiorentina", "87 pts"],
+  ["2011–12", "Juventus", "AC Milan", "Udinese", "Lazio", "84 pts"],
+  ["2010–11", "AC Milan", "Inter Milan", "Napoli", "Udinese", "82 pts"],
+  ["2009–10", "Inter Milan", "AS Roma", "AC Milan", "Sampdoria", "82 pts"],
+  ["2008–09", "Inter Milan", "Juventus", "AC Milan", "Fiorentina", "84 pts"],
+  ["2007–08", "Inter Milan", "AS Roma", "Juventus", "Fiorentina", "85 pts"],
+  ["2006–07", "Inter Milan", "AS Roma", "Lazio", "AC Milan", "97 pts"],
+  ["2005–06", "Inter Milan", "AS Roma", "AC Milan", "Chievo", "76 pts"],
+  ["2004–05", "Title Revoked (Calciopoli)", "AC Milan", "Inter Milan", "Udinese", "—"],
+  ["2003–04", "AC Milan", "AS Roma", "Juventus", "Inter Milan", "82 pts"],
+  ["2002–03", "Juventus", "Inter Milan", "AC Milan", "Lazio", "72 pts"],
+  ["2001–02", "Juventus", "AS Roma", "Inter Milan", "AC Milan", "71 pts"],
+  ["2000–01", "AS Roma", "Juventus", "Lazio", "Parma", "75 pts"],
+  ["1999–00", "Lazio", "Juventus", "AC Milan", "Inter Milan", "72 pts"],
+  ["1998–99", "AC Milan", "Lazio", "Fiorentina", "Parma", "70 pts"],
+  ["1997–98", "Juventus", "Inter Milan", "Udinese", "AS Roma", "74 pts"],
+  ["1996–97", "Juventus", "Parma", "Inter Milan", "Lazio", "65 pts"],
+  ["1995–96", "AC Milan", "Juventus", "Lazio", "Fiorentina", "73 pts"],
+  ["1994–95", "Juventus", "Lazio", "Parma", "AC Milan", "73 pts"],
+  ["1993–94", "AC Milan", "Juventus", "Sampdoria", "Lazio", "50 pts"],
+  ["1992–93", "AC Milan", "Inter Milan", "Parma", "Juventus", "50 pts"],
+  ["1991–92", "AC Milan", "Juventus", "Torino", "Napoli", "56 pts"],
+  ["1990–91", "Sampdoria", "AC Milan", "Inter Milan", "Genoa", "51 pts"],
+  ["1989–90", "Napoli", "AC Milan", "Inter Milan", "Juventus", "51 pts"],
+  ["1988–89", "Inter Milan", "Napoli", "AC Milan", "Juventus", "58 pts"],
+  ["1987–88", "AC Milan", "Napoli", "AS Roma", "Sampdoria", "45 pts"],
+  ["1986–87", "Napoli", "Juventus", "Inter Milan", "Hellas Verona", "42 pts"],
+  ["1985–86", "Juventus", "AS Roma", "Napoli", "Torino", "45 pts"],
+  ["1984–85", "Hellas Verona", "Torino", "Inter Milan", "Sampdoria", "43 pts"],
+  ["1983–84", "Juventus", "AS Roma", "Fiorentina", "Inter Milan", "43 pts"],
+  ["1982–83", "AS Roma", "Juventus", "Inter Milan", "Hellas Verona", "43 pts"],
+  ["1981–82", "Juventus", "Fiorentina", "AS Roma", "Napoli", "46 pts"],
+  ["1980–81", "Juventus", "AS Roma", "Napoli", "Inter Milan", "44 pts"],
+  ["1979–80", "Inter Milan", "Juventus", "Torino", "Ascoli", "41 pts"],
+  ["1978–79", "AC Milan", "Perugia", "Juventus", "Inter Milan", "44 pts"],
+  ["1977–78", "Juventus", "Vicenza", "Torino", "AC Milan", "44 pts"],
+  ["1976–77", "Juventus", "Torino", "Fiorentina", "Inter Milan", "51 pts"],
+  ["1975–76", "Torino", "Juventus", "AC Milan", "Inter Milan", "45 pts"],
+  ["1974–75", "Juventus", "Napoli", "AS Roma", "Lazio", "43 pts"],
+  ["1973–74", "Lazio", "Juventus", "Napoli", "Inter Milan", "43 pts"],
+  ["1972–73", "Juventus", "AC Milan", "Lazio", "Fiorentina", "45 pts"],
+  ["1971–72", "Juventus", "AC Milan", "Torino", "Cagliari", "43 pts"],
+  ["1970–71", "Inter Milan", "AC Milan", "Napoli", "Juventus", "46 pts"],
+  ["1969–70", "Cagliari", "Inter Milan", "Juventus", "AC Milan", "45 pts"],
+  ["1968–69", "Fiorentina", "Cagliari", "AC Milan", "Inter Milan", "45 pts"],
+  ["1967–68", "AC Milan", "Napoli", "Juventus", "Fiorentina", "46 pts"],
+  ["1966–67", "Juventus", "Inter Milan", "Bologna", "Napoli", "49 pts"],
+  ["1965–66", "Inter Milan", "Bologna", "Napoli", "Fiorentina", "50 pts"],
+  ["1964–65", "Inter Milan", "AC Milan", "Torino", "Fiorentina", "54 pts"],
+  ["1963–64", "Bologna", "Inter Milan", "AC Milan", "Fiorentina", "54 pts"],
+  ["1962–63", "Inter Milan", "Juventus", "AC Milan", "Bologna", "49 pts"],
+  ["1961–62", "AC Milan", "Inter Milan", "Fiorentina", "Bologna", "53 pts"],
+  ["1960–61", "Juventus", "AC Milan", "Inter Milan", "Sampdoria", "49 pts"],
+  ["1959–60", "Juventus", "Fiorentina", "AC Milan", "Inter Milan", "55 pts"],
+  ["1958–59", "AC Milan", "Fiorentina", "Inter Milan", "Juventus", "52 pts"],
+  ["1957–58", "Juventus", "Fiorentina", "Padova", "Napoli", "51 pts"],
+  ["1956–57", "AC Milan", "Fiorentina", "Lazio", "Udinese", "48 pts"],
+  ["1955–56", "Fiorentina", "AC Milan", "Inter Milan", "Lazio", "53 pts"],
+  ["1954–55", "AC Milan", "Udinese", "AS Roma", "Bologna", "48 pts"],
+  ["1953–54", "Inter Milan", "Juventus", "AC Milan", "Fiorentina", "51 pts"],
+  ["1952–53", "Inter Milan", "Juventus", "AC Milan", "Napoli", "47 pts"],
+  ["1951–52", "Juventus", "AC Milan", "Inter Milan", "Fiorentina", "60 pts"],
+  ["1950–51", "AC Milan", "Inter Milan", "Juventus", "Lazio", "60 pts"],
+  ["1949–50", "Juventus", "AC Milan", "Inter Milan", "Lazio", "62 pts"],
+  ["1948–49", "Torino", "Inter Milan", "AC Milan", "Juventus", "60 pts"],
+  ["1947–48", "Torino", "AC Milan", "Juventus", "Triestina", "65 pts"],
+  ["1946–47", "Torino", "Juventus", "Modena", "AC Milan", "63 pts"],
+  ["1945–46", "Torino", "Juventus", "AC Milan", "Inter Milan", "22 pts"],
+  ["1943–45", "Suspended (World War II)", "—", "—", "—", "—"],
+  ["1942–43", "Torino", "Livorno", "Juventus", "Inter Milan", "44 pts"],
+  ["1941–42", "AS Roma", "Torino", "Venezia", "Genoa", "42 pts"],
+  ["1940–41", "Bologna", "Inter Milan", "AC Milan", "Fiorentina", "39 pts"],
+  ["1939–40", "Inter Milan", "Bologna", "Juventus", "Lazio", "44 pts"],
+  ["1938–39", "Bologna", "Torino", "Inter Milan", "Genoa", "42 pts"],
+  ["1937–38", "Inter Milan", "Juventus", "AC Milan", "Genoa", "41 pts"],
+  ["1936–37", "Bologna", "Lazio", "Torino", "AC Milan", "42 pts"],
+  ["1935–36", "Bologna", "AS Roma", "Torino", "Inter Milan", "40 pts"],
+  ["1934–35", "Juventus", "Inter Milan", "Fiorentina", "AS Roma", "44 pts"],
+  ["1933–34", "Juventus", "Inter Milan", "Napoli", "Bologna", "53 pts"],
+  ["1932–33", "Juventus", "Inter Milan", "Bologna", "Napoli", "54 pts"],
+  ["1931–32", "Juventus", "Bologna", "AS Roma", "Fiorentina", "54 pts"],
+  ["1930–31", "Juventus", "AS Roma", "Bologna", "Genoa", "55 pts"],
+  ["1929–30", "Inter Milan", "Genoa", "Juventus", "Torino", "50 pts"],
+  ["1928–29", "Bologna", "Torino", "AC Milan", "Juventus", "Final 1–0"],
+  ["1927–28", "Torino", "Genoa", "Alessandria", "Juventus", "19 pts"],
+  ["1926–27", "Title Revoked (Torino)", "Bologna", "Juventus", "Genoa", "—"],
+  ["1925–26", "Juventus", "Alba Roma", "Bologna", "Internaples", "12–1 agg."],
+  ["1924–25", "Bologna", "Alba Roma", "Genoa", "Anconitana", "6–0 agg."],
+  ["1923–24", "Genoa", "Savoia", "Bologna", "Alba Roma", "4–1 agg."],
+  ["1922–23", "Genoa", "Lazio", "Pro Vercelli", "Savoia", "6–1 agg."],
+  ["1921–22", "Pro Vercelli (CCI) / Novese (FIGC)", "Fortitudo / Sampierdarenese", "Genoa", "Puteolana", "Dual League"],
+  ["1920–21", "Pro Vercelli", "Pisa", "Bologna", "Livorno", "Final 2–1"],
+  ["1919–20", "Inter Milan", "Livorno", "Juventus", "Genoa", "Final 3–2"],
+  ["1915–19", "Suspended (World War I)", "—", "—", "—", "—"],
+  ["1914–15", "Genoa", "Torino", "Inter Milan", "AC Milan", "Awarded"],
+  ["1913–14", "Casale", "Lazio", "Genoa", "Inter Milan", "9–1 agg."],
+  ["1912–13", "Pro Vercelli", "Lazio", "Genoa", "AC Milan", "Final 6–0"],
+  ["1911–12", "Pro Vercelli", "Venezia", "AC Milan", "Genoa", "13–0 agg."],
+  ["1910–11", "Pro Vercelli", "Vicenza", "AC Milan", "Torino", "5–1 agg."],
+  ["1909–10", "Inter Milan", "Pro Vercelli", "Juventus", "Torino", "Final 10–3"],
+  ["1909", "Pro Vercelli", "US Milanese", "Genoa", "Venezia", "4–2 agg."],
+  ["1908", "Pro Vercelli", "US Milanese", "Andrea Doria", "Juventus", "6 pts"],
+  ["1907", "AC Milan", "Torino", "Andrea Doria", "Juventus", "6 pts"],
+  ["1906", "AC Milan", "Juventus", "Genoa", "US Milanese", "Final 2–0"],
+  ["1905", "Juventus", "Genoa", "US Milanese", "AC Milan", "6 pts"],
+  ["1904", "Genoa", "Juventus", "AC Milan", "Andrea Doria", "Final 1–0"],
+  ["1903", "Genoa", "Juventus", "AC Milan", "Andrea Doria", "Final 3–0"],
+  ["1902", "Genoa", "AC Milan", "Torinese", "Juventus", "Final 2–0"],
+  ["1901", "AC Milan", "Genoa", "Juventus", "Ginnastica Torino", "Final 3–0"],
+  ["1900", "Genoa", "Torinese", "AC Milan", "Juventus", "Final 3–1"],
+  ["1899", "Genoa", "Internazionale Torino", "Ginnastica Torino", "Liguria", "Final 3–1"],
+  ["1898", "Genoa", "Internazionale Torino", "Ginnastica Torino", "Torinese", "Final 2–1"]
+];
+
+// ----------------------------------------------------------------------------
+// J. BUNDESLIGA (1963–64 to 2025–26) — Every single season
+// ----------------------------------------------------------------------------
+const BUNDESLIGA_RAW = [
+  ["2025–26", "Bayern Munich", "Borussia Dortmund", "RB Leipzig", "VfB Stuttgart", "89 pts"],
+  ["2024–25", "Bayern Munich", "Bayer Leverkusen", "Eintracht Frankfurt", "Borussia Dortmund", "82 pts"],
+  ["2023–24", "Bayer Leverkusen", "VfB Stuttgart", "Bayern Munich", "RB Leipzig", "90 pts"],
+  ["2022–23", "Bayern Munich", "Borussia Dortmund", "RB Leipzig", "Union Berlin", "71 pts"],
+  ["2021–22", "Bayern Munich", "Borussia Dortmund", "Bayer Leverkusen", "RB Leipzig", "77 pts"],
+  ["2020–21", "Bayern Munich", "RB Leipzig", "Borussia Dortmund", "VfL Wolfsburg", "78 pts"],
+  ["2019–20", "Bayern Munich", "Borussia Dortmund", "RB Leipzig", "Borussia Mönchengladbach", "82 pts"],
+  ["2018–19", "Bayern Munich", "Borussia Dortmund", "RB Leipzig", "Bayer Leverkusen", "78 pts"],
+  ["2017–18", "Bayern Munich", "Schalke 04", "TSG Hoffenheim", "Borussia Dortmund", "84 pts"],
+  ["2016–17", "Bayern Munich", "RB Leipzig", "Borussia Dortmund", "TSG Hoffenheim", "82 pts"],
+  ["2015–16", "Bayern Munich", "Borussia Dortmund", "Bayer Leverkusen", "Borussia Mönchengladbach", "88 pts"],
+  ["2014–15", "Bayern Munich", "VfL Wolfsburg", "Borussia Mönchengladbach", "Bayer Leverkusen", "79 pts"],
+  ["2013–14", "Bayern Munich", "Borussia Dortmund", "Schalke 04", "Bayer Leverkusen", "90 pts"],
+  ["2012–13", "Bayern Munich", "Borussia Dortmund", "Bayer Leverkusen", "Schalke 04", "91 pts"],
+  ["2011–12", "Borussia Dortmund", "Bayern Munich", "Schalke 04", "Borussia Mönchengladbach", "81 pts"],
+  ["2010–11", "Borussia Dortmund", "Bayer Leverkusen", "Bayern Munich", "Hannover 96", "75 pts"],
+  ["2009–10", "Bayern Munich", "Schalke 04", "Werder Bremen", "Bayer Leverkusen", "70 pts"],
+  ["2008–09", "VfL Wolfsburg", "Bayern Munich", "VfB Stuttgart", "Hertha BSC", "69 pts"],
+  ["2007–08", "Bayern Munich", "Werder Bremen", "Schalke 04", "Hamburger SV", "76 pts"],
+  ["2006–07", "VfB Stuttgart", "Schalke 04", "Werder Bremen", "Bayern Munich", "70 pts"],
+  ["2005–06", "Bayern Munich", "Werder Bremen", "Hamburger SV", "Schalke 04", "75 pts"],
+  ["2004–05", "Bayern Munich", "Schalke 04", "Werder Bremen", "Hertha BSC", "77 pts"],
+  ["2003–04", "Werder Bremen", "Bayern Munich", "Bayer Leverkusen", "VfB Stuttgart", "74 pts"],
+  ["2002–03", "Bayern Munich", "VfB Stuttgart", "Borussia Dortmund", "Hamburger SV", "75 pts"],
+  ["2001–02", "Borussia Dortmund", "Bayer Leverkusen", "Bayern Munich", "Hertha BSC", "70 pts"],
+  ["2000–01", "Bayern Munich", "Schalke 04", "Borussia Dortmund", "Bayer Leverkusen", "63 pts"],
+  ["1999–00", "Bayern Munich", "Bayer Leverkusen", "Hamburger SV", "1860 Munich", "73 pts"],
+  ["1998–99", "Bayern Munich", "Bayer Leverkusen", "Hertha BSC", "Borussia Dortmund", "78 pts"],
+  ["1997–98", "1. FC Kaiserslautern", "Bayern Munich", "Bayer Leverkusen", "VfB Stuttgart", "68 pts"],
+  ["1996–97", "Bayern Munich", "Bayer Leverkusen", "Borussia Dortmund", "VfB Stuttgart", "71 pts"],
+  ["1995–96", "Borussia Dortmund", "Bayern Munich", "Schalke 04", "Borussia Mönchengladbach", "68 pts"],
+  ["1994–95", "Borussia Dortmund", "Werder Bremen", "SC Freiburg", "1. FC Kaiserslautern", "49 pts"],
+  ["1993–94", "Bayern Munich", "1. FC Kaiserslautern", "Bayer Leverkusen", "Borussia Dortmund", "44 pts"],
+  ["1992–93", "Werder Bremen", "Bayern Munich", "Eintracht Frankfurt", "Borussia Dortmund", "48 pts"],
+  ["1991–92", "VfB Stuttgart", "Borussia Dortmund", "Eintracht Frankfurt", "1. FC Köln", "52 pts"],
+  ["1990–91", "1. FC Kaiserslautern", "Bayern Munich", "Werder Bremen", "Eintracht Frankfurt", "48 pts"],
+  ["1989–90", "Bayern Munich", "1. FC Köln", "Eintracht Frankfurt", "Borussia Dortmund", "49 pts"],
+  ["1988–89", "Bayern Munich", "1. FC Köln", "Werder Bremen", "Hamburger SV", "50 pts"],
+  ["1987–88", "Werder Bremen", "Bayern Munich", "1. FC Köln", "VfB Stuttgart", "52 pts"],
+  ["1986–87", "Bayern Munich", "Hamburger SV", "Borussia Mönchengladbach", "Borussia Dortmund", "53 pts"],
+  ["1985–86", "Bayern Munich", "Werder Bremen", "Bayer Uerdingen", "Borussia Mönchengladbach", "49 pts"],
+  ["1984–85", "Bayern Munich", "Werder Bremen", "1. FC Köln", "Borussia Mönchengladbach", "50 pts"],
+  ["1983–84", "VfB Stuttgart", "Hamburger SV", "Borussia Mönchengladbach", "Bayern Munich", "48 pts"],
+  ["1982–83", "Hamburger SV", "Werder Bremen", "VfB Stuttgart", "Bayern Munich", "52 pts"],
+  ["1981–82", "Hamburger SV", "1. FC Köln", "Bayern Munich", "1. FC Kaiserslautern", "48 pts"],
+  ["1980–81", "Bayern Munich", "Hamburger SV", "VfB Stuttgart", "1. FC Kaiserslautern", "53 pts"],
+  ["1979–80", "Bayern Munich", "Hamburger SV", "1. FC Kaiserslautern", "VfB Stuttgart", "50 pts"],
+  ["1978–79", "Hamburger SV", "VfB Stuttgart", "1. FC Kaiserslautern", "Bayern Munich", "49 pts"],
+  ["1977–78", "1. FC Köln", "Borussia Mönchengladbach", "Hertha BSC", "VfB Stuttgart", "48 pts"],
+  ["1976–77", "Borussia Mönchengladbach", "Schalke 04", "Eintracht Braunschweig", "Eintracht Frankfurt", "44 pts"],
+  ["1975–76", "Borussia Mönchengladbach", "Hamburger SV", "Bayern Munich", "1. FC Köln", "45 pts"],
+  ["1974–75", "Borussia Mönchengladbach", "Hertha BSC", "Eintracht Frankfurt", "Hamburger SV", "50 pts"],
+  ["1973–74", "Bayern Munich", "Borussia Mönchengladbach", "Fortuna Düsseldorf", "Eintracht Frankfurt", "49 pts"],
+  ["1972–73", "Bayern Munich", "1. FC Köln", "Fortuna Düsseldorf", "Wuppertaler SV", "54 pts"],
+  ["1971–72", "Bayern Munich", "Schalke 04", "Borussia Mönchengladbach", "1. FC Köln", "55 pts"],
+  ["1970–71", "Borussia Mönchengladbach", "Bayern Munich", "Hertha BSC", "Eintracht Braunschweig", "50 pts"],
+  ["1969–70", "Borussia Mönchengladbach", "Bayern Munich", "Hertha BSC", "1. FC Köln", "51 pts"],
+  ["1968–69", "Bayern Munich", "Alemannia Aachen", "Borussia Mönchengladbach", "Eintracht Braunschweig", "46 pts"],
+  ["1967–68", "1. FC Nürnberg", "Werder Bremen", "Borussia Mönchengladbach", "1. FC Köln", "47 pts"],
+  ["1966–67", "Eintracht Braunschweig", "1860 Munich", "Borussia Dortmund", "Eintracht Frankfurt", "43 pts"],
+  ["1965–66", "1860 Munich", "Borussia Dortmund", "Bayern Munich", "Werder Bremen", "50 pts"],
+  ["1964–65", "Werder Bremen", "1. FC Köln", "Borussia Dortmund", "1860 Munich", "41 pts"],
+  ["1963–64", "1. FC Köln", "Meidericher SV", "Eintracht Frankfurt", "Borussia Dortmund", "45 pts"]
+];
+
+// ----------------------------------------------------------------------------
+// K. FIFA WORLD CUP (1930 to 2026) — Every single tournament
+// ----------------------------------------------------------------------------
+const WORLD_CUP_RAW = [
+  ["2026", "Spain", "Argentina", "England", "France", "1–0 (a.e.t.)", "MetLife Stadium, East Rutherford, USA (Hosted by USA / Canada / Mexico)", [["1 (C)","Spain",7,5,2,0,"+9","Champion"],["2 (RU)","Argentina",7,6,0,1,"+9","Runner-Up"],["3 (3rd)","England",7,6,0,1,"+7","3rd Place (6–4 vs France)"],["4 (4th)","France",7,4,1,2,"+4","4th Place"]]],
+  ["2022", "Argentina", "France", "Croatia", "Morocco", "3–3 (4–2 pen.)", "Lusail Stadium, Lusail, Qatar", [["1 (C)","Argentina",7,4,2,1,"+7","Champion"],["2 (RU)","France",7,5,1,1,"+8","Runner-Up"],["3 (3rd)","Croatia",7,2,4,1,"+1","3rd Place (2–1 vs Morocco)"],["4 (4th)","Morocco",7,3,2,2,"+1","4th Place"]]],
+  ["2018", "France", "Croatia", "Belgium", "England", "4–2", "Luzhniki Stadium, Moscow, Russia", [["1 (C)","France",7,6,1,0,"+8","Champion"],["2 (RU)","Croatia",7,4,2,1,"+5","Runner-Up"],["3 (3rd)","Belgium",7,6,0,1,"+10","3rd Place (2–0 vs England)"],["4 (4th)","England",7,3,1,3,"+4","4th Place"]]],
+  ["2014", "Germany", "Argentina", "Netherlands", "Brazil", "1–0 (a.e.t.)", "Maracanã Stadium, Rio de Janeiro, Brazil", [["1 (C)","Germany",7,6,1,0,"+14","Champion"],["2 (RU)","Argentina",7,5,1,1,"+4","Runner-Up"],["3 (3rd)","Netherlands",7,5,2,0,"+11","3rd Place (3–0 vs Brazil)"],["4 (4th)","Brazil",7,3,2,2,"-3","4th Place"]]],
+  ["2010", "Spain", "Netherlands", "Germany", "Uruguay", "1–0 (a.e.t.)", "Soccer City, Johannesburg, South Africa", [["1 (C)","Spain",7,6,0,1,"+6","Champion"],["2 (RU)","Netherlands",7,6,0,1,"+6","Runner-Up"],["3 (3rd)","Germany",7,5,0,2,"+11","3rd Place (3–2 vs Uruguay)"],["4 (4th)","Uruguay",7,3,2,2,"+3","4th Place"]]],
+  ["2006", "Italy", "France", "Germany", "Portugal", "1–1 (5–3 pen.)", "Olympiastadion, Berlin, Germany", [["1 (C)","Italy",7,5,2,0,"+10","Champion"],["2 (RU)","France",7,4,3,0,"+6","Runner-Up"],["3 (3rd)","Germany",7,5,1,1,"+8","3rd Place (3–1 vs Portugal)"],["4 (4th)","Portugal",7,4,1,2,"+2","4th Place"]]],
+  ["2002", "Brazil", "Germany", "Turkey", "South Korea", "2–0", "International Stadium Yokohama, Japan (Japan / South Korea)", [["1 (C)","Brazil",7,7,0,0,"+14","Champion"],["2 (RU)","Germany",7,5,1,1,"+11","Runner-Up"],["3 (3rd)","Turkey",7,4,1,2,"+4","3rd Place (3–2 vs South Korea)"],["4 (4th)","South Korea",7,3,2,2,"+2","4th Place"]]],
+  ["1998", "France", "Brazil", "Croatia", "Netherlands", "3–0", "Stade de France, Saint-Denis, France", [["1 (C)","France",7,6,1,0,"+13","Champion"],["2 (RU)","Brazil",7,4,1,2,"+4","Runner-Up"],["3 (3rd)","Croatia",7,5,0,2,"+6","3rd Place (2–1 vs Netherlands)"],["4 (4th)","Netherlands",7,3,3,1,"+6","4th Place"]]],
+  ["1994", "Brazil", "Italy", "Sweden", "Bulgaria", "0–0 (3–2 pen.)", "Rose Bowl, Pasadena, United States", [["1 (C)","Brazil",7,5,2,0,"+8","Champion"],["2 (RU)","Italy",7,4,2,1,"+3","Runner-Up"],["3 (3rd)","Sweden",7,3,3,1,"+7","3rd Place (4–0 vs Bulgaria)"],["4 (4th)","Bulgaria",7,3,1,3,"-1","4th Place"]]],
+  ["1990", "West Germany", "Argentina", "Italy", "England", "1–0", "Stadio Olimpico, Rome, Italy", [["1 (C)","West Germany",7,5,2,0,"+10","Champion"],["2 (RU)","Argentina",7,2,3,2,"+1","Runner-Up"],["3 (3rd)","Italy",7,6,1,0,"+8","3rd Place (2–1 vs England)"],["4 (4th)","England",7,3,3,1,"+2","4th Place"]]],
+  ["1986", "Argentina", "West Germany", "France", "Belgium", "3–2", "Estadio Azteca, Mexico City, Mexico", [["1 (C)","Argentina",7,6,1,0,"+9","Champion"],["2 (RU)","West Germany",7,3,2,2,"+1","Runner-Up"],["3 (3rd)","France",7,4,2,1,"+6","3rd Place (4–2 vs Belgium)"],["4 (4th)","Belgium",7,2,2,3,"-3","4th Place"]]],
+  ["1982", "Italy", "West Germany", "Poland", "France", "3–1", "Santiago Bernabéu, Madrid, Spain", [["1 (C)","Italy",7,4,3,0,"+6","Champion"],["2 (RU)","West Germany",7,3,2,2,"+2","Runner-Up"],["3 (3rd)","Poland",7,3,3,1,"+6","3rd Place (3–2 vs France)"],["4 (4th)","France",7,3,2,2,"+4","4th Place"]]],
+  ["1978", "Argentina", "Netherlands", "Brazil", "Italy", "3–1 (a.e.t.)", "Estadio Monumental, Buenos Aires, Argentina", [["1 (C)","Argentina",7,5,1,1,"+11","Champion"],["2 (RU)","Netherlands",7,3,2,2,"+5","Runner-Up"],["3 (3rd)","Brazil",7,4,3,0,"+7","3rd Place (2–1 vs Italy)"],["4 (4th)","Italy",7,4,1,2,"+3","4th Place"]]],
+  ["1974", "West Germany", "Netherlands", "Poland", "Brazil", "2–1", "Olympiastadion, Munich, West Germany", [["1 (C)","West Germany",7,6,0,1,"+9","Champion"],["2 (RU)","Netherlands",7,5,1,1,"+12","Runner-Up"],["3 (3rd)","Poland",7,6,0,1,"+11","3rd Place (1–0 vs Brazil)"],["4 (4th)","Brazil",7,3,2,2,"+2","4th Place"]]],
+  ["1970", "Brazil", "Italy", "West Germany", "Uruguay", "4–1", "Estadio Azteca, Mexico City, Mexico", [["1 (C)","Brazil",6,6,0,0,"+12","Champion"],["2 (RU)","Italy",6,3,2,1,"+2","Runner-Up"],["3 (3rd)","West Germany",6,5,0,1,"+7","3rd Place (1–0 vs Uruguay)"],["4 (4th)","Uruguay",6,2,1,3,"-1","4th Place"]]],
+  ["1966", "England", "West Germany", "Portugal", "Soviet Union", "4–2 (a.e.t.)", "Wembley Stadium, London, England", [["1 (C)","England",6,5,1,0,"+8","Champion"],["2 (RU)","West Germany",6,4,1,1,"+9","Runner-Up"],["3 (3rd)","Portugal",6,5,0,1,"+9","3rd Place (2–1 vs USSR)"],["4 (4th)","Soviet Union",6,4,0,2,"+4","4th Place"]]],
+  ["1962", "Brazil", "Czechoslovakia", "Chile", "Yugoslavia", "3–1", "Estadio Nacional, Santiago, Chile", [["1 (C)","Brazil",6,5,1,0,"+9","Champion"],["2 (RU)","Czechoslovakia",6,3,1,2,"0","Runner-Up"],["3 (3rd)","Chile",6,4,0,2,"+2","3rd Place (1–0 vs Yugoslavia)"],["4 (4th)","Yugoslavia",6,3,0,3,"+3","4th Place"]]],
+  ["1958", "Brazil", "Sweden", "France", "West Germany", "5–2", "Råsunda Stadium, Solna, Sweden", [["1 (C)","Brazil",6,5,1,0,"+12","Champion"],["2 (RU)","Sweden",6,4,1,1,"+5","Runner-Up"],["3 (3rd)","France",6,4,0,2,"+8","3rd Place (6–3 vs W. Germany)"],["4 (4th)","West Germany",6,2,2,2,"-2","4th Place"]]],
+  ["1954", "West Germany", "Hungary", "Austria", "Uruguay", "3–2", "Wankdorf Stadium, Bern, Switzerland", [["1 (C)","West Germany",6,5,0,1,"+11","Champion"],["2 (RU)","Hungary",5,4,0,1,"+17","Runner-Up"],["3 (3rd)","Austria",5,4,0,1,"+5","3rd Place (3–1 vs Uruguay)"],["4 (4th)","Uruguay",5,3,0,2,"+7","4th Place"]]],
+  ["1950", "Uruguay", "Brazil", "Sweden", "Spain", "2–1 (Final Group)", "Maracanã Stadium, Rio de Janeiro, Brazil", [["1 (C)","Uruguay",4,3,1,0,"+10","5 pts (Final Group)"],["2 (RU)","Brazil",6,4,1,1,"+16","4 pts (Final Group)"],["3 (3rd)","Sweden",5,2,1,2,"-4","2 pts (Final Group)"],["4 (4th)","Spain",6,3,1,2,"-2","1 pt (Final Group)"]]],
+  ["1938", "Italy", "Hungary", "Brazil", "Sweden", "4–2", "Stade Olympique de Colombes, Paris, France", [["1 (C)","Italy",4,4,0,0,"+6","Champion"],["2 (RU)","Hungary",4,3,0,1,"+10","Runner-Up"],["3 (3rd)","Brazil",5,3,1,1,"+3","3rd Place (4–2 vs Sweden)"],["4 (4th)","Sweden",3,1,0,2,"+2","4th Place"]]],
+  ["1934", "Italy", "Czechoslovakia", "Germany", "Austria", "2–1 (a.e.t.)", "Stadio Nazionale PNF, Rome, Italy", [["1 (C)","Italy",5,4,1,0,"+9","Champion"],["2 (RU)","Czechoslovakia",4,3,0,1,"+3","Runner-Up"],["3 (3rd)","Germany",4,3,0,1,"+3","3rd Place (3–2 vs Austria)"],["4 (4th)","Austria",4,2,0,2,"0","4th Place"]]],
+  ["1930", "Uruguay", "Argentina", "United States", "Yugoslavia", "4–2", "Estadio Centenario, Montevideo, Uruguay", [["1 (C)","Uruguay",4,4,0,0,"+12","Champion"],["2 (RU)","Argentina",5,4,0,1,"+9","Runner-Up"],["3 (3rd)","United States",3,2,0,1,"+1","Semi-Finalist"],["4 (4th)","Yugoslavia",3,2,0,1,"0","Semi-Finalist"]]]
+];
+
+// ----------------------------------------------------------------------------
+// L. UEFA EUROPEAN CHAMPIONSHIP / EUROS (1960 to 2024) — Every single tournament
+// ----------------------------------------------------------------------------
+const EUROS_RAW = [
+  ["2024", "Spain", "England", "France", "Netherlands", "2–1", "Olympiastadion, Berlin, Germany", [["1 (C)","Spain",7,7,0,0,"+11","Champion"],["2 (RU)","England",7,3,3,1,"+2","Runner-Up"],["3 (SF)","France",6,2,3,1,"+1","Semi-Finalist"],["4 (SF)","Netherlands",6,3,1,2,"+3","Semi-Finalist"]]],
+  ["2020 (2021)", "Italy", "England", "Spain", "Denmark", "1–1 (3–2 pen.)", "Wembley Stadium, London, England (Pan-European)", [["1 (C)","Italy",7,5,2,0,"+9","Champion"],["2 (RU)","England",7,5,2,0,"+9","Runner-Up"],["3 (SF)","Spain",6,2,4,0,"+7","Semi-Finalist"],["4 (SF)","Denmark",6,3,0,3,"+5","Semi-Finalist"]]],
+  ["2016", "Portugal", "France", "Wales", "Germany", "1–0 (a.e.t.)", "Stade de France, Saint-Denis, France", [["1 (C)","Portugal",7,3,4,0,"+4","Champion"],["2 (RU)","France",7,5,1,1,"+8","Runner-Up"],["3 (SF)","Wales",6,4,0,2,"+4","Semi-Finalist"],["4 (SF)","Germany",6,3,2,1,"+4","Semi-Finalist"]]],
+  ["2012", "Spain", "Italy", "Germany", "Portugal", "4–0", "NSC Olimpiyskiy, Kyiv, Ukraine (Poland / Ukraine)", [["1 (C)","Spain",6,4,2,0,"+11","Champion"],["2 (RU)","Italy",6,2,3,1,"-1","Runner-Up"],["3 (SF)","Germany",5,4,0,1,"+4","Semi-Finalist"],["4 (SF)","Portugal",5,3,1,1,"+2","Semi-Finalist"]]],
+  ["2008", "Spain", "Germany", "Russia", "Turkey", "1–0", "Ernst-Happel-Stadion, Vienna, Austria (Austria / Switzerland)", [["1 (C)","Spain",6,5,1,0,"+9","Champion"],["2 (RU)","Germany",6,4,0,2,"+3","Runner-Up"],["3 (SF)","Russia",5,3,0,2,"-1","Semi-Finalist"],["4 (SF)","Turkey",5,2,1,2,"-1","Semi-Finalist"]]],
+  ["2004", "Greece", "Portugal", "Czechia", "Netherlands", "1–0", "Estádio da Luz, Lisbon, Portugal", [["1 (C)","Greece",6,4,1,1,"+3","Champion"],["2 (RU)","Portugal",6,3,1,2,"+2","Runner-Up"],["3 (SF)","Czechia",5,4,0,1,"+5","Semi-Finalist"],["4 (SF)","Netherlands",5,1,2,2,"+1","Semi-Finalist"]]],
+  ["2000", "France", "Italy", "Netherlands", "Portugal", "2–1 (a.e.t.)", "De Kuip, Rotterdam, Netherlands (Belgium / Netherlands)", [["1 (C)","France",6,5,0,1,"+6","Champion"],["2 (RU)","Italy",6,4,1,1,"+5","Runner-Up"],["3 (SF)","Netherlands",5,4,1,0,"+10","Semi-Finalist"],["4 (SF)","Portugal",5,4,0,1,"+6","Semi-Finalist"]]],
+  ["1996", "Germany", "Czechia", "England", "France", "2–1 (a.e.t.)", "Wembley Stadium, London, England", [["1 (C)","Germany",6,4,2,0,"+7","Champion"],["2 (RU)","Czechia",6,2,2,2,"-1","Runner-Up"],["3 (SF)","England",5,2,3,0,"+5","Semi-Finalist"],["4 (SF)","France",5,2,3,0,"+3","Semi-Finalist"]]],
+  ["1992", "Denmark", "Germany", "Netherlands", "Sweden", "2–0", "Ullevi, Gothenburg, Sweden", [["1 (C)","Denmark",5,2,2,1,"+2","Champion"],["2 (RU)","Germany",5,2,1,2,"-1","Runner-Up"],["3 (SF)","Netherlands",4,2,2,0,"+4","Semi-Finalist"],["4 (SF)","Sweden",4,2,1,1,"+1","Semi-Finalist"]]],
+  ["1988", "Netherlands", "Soviet Union", "Italy", "West Germany", "2–0", "Olympiastadion, Munich, West Germany", [["1 (C)","Netherlands",5,4,0,1,"+5","Champion"],["2 (RU)","Soviet Union",5,3,1,1,"+3","Runner-Up"],["3 (SF)","Italy",4,2,1,1,"+1","Semi-Finalist"],["4 (SF)","West Germany",4,2,1,1,"+3","Semi-Finalist"]]],
+  ["1984", "France", "Spain", "Denmark", "Portugal", "2–0", "Parc des Princes, Paris, France", [["1 (C)","France",5,5,0,0,"+10","Champion"],["2 (RU)","Spain",5,1,3,1,"-1","Runner-Up"],["3 (SF)","Denmark",4,2,1,1,"+5","Semi-Finalist"],["4 (SF)","Portugal",4,1,2,1,"0","Semi-Finalist"]]],
+  ["1980", "West Germany", "Belgium", "Czechoslovakia", "Italy", "2–1", "Stadio Olimpico, Rome, Italy", [["1 (C)","West Germany",4,3,1,0,"+3","Champion"],["2 (RU)","Belgium",4,1,2,1,"0","Runner-Up"],["3 (3rd)","Czechoslovakia",4,1,2,1,"0","3rd Place (9–8 pen.)"],["4 (4th)","Italy",4,1,3,0,"+1","4th Place"]]],
+  ["1976", "Czechoslovakia", "West Germany", "Netherlands", "Yugoslavia", "2–2 (5–3 pen.)", "Red Star Stadium, Belgrade, Yugoslavia", [["1 (C)","Czechoslovakia",2,1,1,0,"+2","Champion"],["2 (RU)","West Germany",2,1,1,0,"+2","Runner-Up"],["3 (3rd)","Netherlands",2,1,0,1,"-1","3rd Place (3–2 a.e.t.)"],["4 (4th)","Yugoslavia",2,0,0,2,"-3","4th Place"]]],
+  ["1972", "West Germany", "Soviet Union", "Belgium", "Hungary", "3–0", "Heysel Stadium, Brussels, Belgium", [["1 (C)","West Germany",2,2,0,0,"+4","Champion"],["2 (RU)","Soviet Union",2,1,0,1,"-2","Runner-Up"],["3 (3rd)","Belgium",2,1,0,1,"0","3rd Place (2–1 vs Hungary)"],["4 (4th)","Hungary",2,0,0,2,"-2","4th Place"]]],
+  ["1968", "Italy", "Yugoslavia", "England", "Soviet Union", "1–1 / 2–0 (Replay)", "Stadio Olimpico, Rome, Italy", [["1 (C)","Italy",3,1,2,0,"+2","Champion"],["2 (RU)","Yugoslavia",3,1,1,1,"-1","Runner-Up"],["3 (3rd)","England",2,1,0,1,"+1","3rd Place (2–0 vs USSR)"],["4 (4th)","Soviet Union",2,0,1,1,"-2","4th Place"]]],
+  ["1964", "Spain", "Soviet Union", "Hungary", "Denmark", "2–1", "Santiago Bernabéu, Madrid, Spain", [["1 (C)","Spain",2,2,0,0,"+2","Champion"],["2 (RU)","Soviet Union",2,1,0,1,"+2","Runner-Up"],["3 (3rd)","Hungary",2,1,0,1,"+1","3rd Place (3–1 a.e.t.)"],["4 (4th)","Denmark",2,0,0,2,"-5","4th Place"]]],
+  ["1960", "Soviet Union", "Yugoslavia", "Czechoslovakia", "France", "2–1 (a.e.t.)", "Parc des Princes, Paris, France", [["1 (C)","Soviet Union",2,2,0,0,"+4","Champion"],["2 (RU)","Yugoslavia",2,1,0,1,"0","Runner-Up"],["3 (3rd)","Czechoslovakia",2,1,0,1,"-1","3rd Place (2–0 vs France)"],["4 (4th)","France",2,0,0,2,"-3","4th Place"]]]
+];
+
+// ----------------------------------------------------------------------------
+// M. COPA AMÉRICA (1916 to 2024) — Every single tournament (48 editions!)
+// ----------------------------------------------------------------------------
+const COPA_AMERICA_RAW = [
+  ["2024", "Argentina", "Colombia", "Uruguay", "Canada", "1–0 (a.e.t.)", "Hard Rock Stadium, Miami Gardens, United States"],
+  ["2021", "Argentina", "Brazil", "Colombia", "Peru", "1–0", "Maracanã Stadium, Rio de Janeiro, Brazil"],
+  ["2019", "Brazil", "Peru", "Argentina", "Chile", "3–1", "Maracanã Stadium, Rio de Janeiro, Brazil"],
+  ["2016 (Centenario)", "Chile", "Argentina", "Colombia", "United States", "0–0 (4–2 pen.)", "MetLife Stadium, East Rutherford, United States"],
+  ["2015", "Chile", "Argentina", "Peru", "Paraguay", "0–0 (4–1 pen.)", "Estadio Nacional, Santiago, Chile"],
+  ["2011", "Uruguay", "Paraguay", "Peru", "Venezuela", "3–0", "Estadio Monumental, Buenos Aires, Argentina"],
+  ["2007", "Brazil", "Argentina", "Mexico", "Uruguay", "3–0", "Estadio José Pachencho Romero, Maracaibo, Venezuela"],
+  ["2004", "Brazil", "Argentina", "Uruguay", "Colombia", "2–2 (4–2 pen.)", "Estadio Nacional, Lima, Peru"],
+  ["2001", "Colombia", "Mexico", "Honduras", "Uruguay", "1–0", "Estadio El Campín, Bogotá, Colombia"],
+  ["1999", "Brazil", "Uruguay", "Mexico", "Chile", "3–0", "Estadio Defensores del Chaco, Asunción, Paraguay"],
+  ["1997", "Brazil", "Bolivia", "Mexico", "Peru", "3–1", "Estadio Hernando Siles, La Paz, Bolivia"],
+  ["1995", "Uruguay", "Brazil", "Colombia", "United States", "1–1 (5–3 pen.)", "Estadio Centenario, Montevideo, Uruguay"],
+  ["1993", "Argentina", "Mexico", "Colombia", "Ecuador", "2–1", "Estadio Monumental, Guayaquil, Ecuador"],
+  ["1991", "Argentina", "Brazil", "Chile", "Colombia", "Final Group (5 pts)", "Estadio Nacional, Santiago, Chile"],
+  ["1989", "Brazil", "Uruguay", "Argentina", "Paraguay", "Final Group (6 pts)", "Maracanã Stadium, Rio de Janeiro, Brazil"],
+  ["1987", "Uruguay", "Chile", "Colombia", "Argentina", "1–0", "Estadio Monumental, Buenos Aires, Argentina"],
+  ["1983", "Uruguay", "Brazil", "Paraguay", "Peru", "3–1 agg.", "No Fixed Host (Home & Away)"],
+  ["1979", "Paraguay", "Chile", "Brazil", "Peru", "3–1 agg. (Playoff)", "No Fixed Host (Home & Away)"],
+  ["1975", "Peru", "Colombia", "Brazil", "Uruguay", "1–0 (Playoff)", "No Fixed Host (Home & Away)"],
+  ["1967", "Uruguay", "Argentina", "Chile", "Paraguay", "Round-Robin (9 pts)", "Estadio Centenario, Montevideo, Uruguay"],
+  ["1963", "Bolivia", "Paraguay", "Argentina", "Brazil", "Round-Robin (11 pts)", "La Paz & Cochabamba, Bolivia"],
+  ["1959 (Ecuador)", "Uruguay", "Argentina", "Brazil", "Ecuador", "Round-Robin (7 pts)", "Estadio Modelo, Guayaquil, Ecuador"],
+  ["1959 (Argentina)", "Argentina", "Brazil", "Paraguay", "Peru", "Round-Robin (11 pts)", "Estadio Monumental, Buenos Aires, Argentina"],
+  ["1957", "Argentina", "Brazil", "Uruguay", "Peru", "Round-Robin (10 pts)", "Estadio Nacional, Lima, Peru"],
+  ["1956", "Uruguay", "Chile", "Argentina", "Brazil", "Round-Robin (9 pts)", "Estadio Centenario, Montevideo, Uruguay"],
+  ["1955", "Argentina", "Chile", "Peru", "Uruguay", "Round-Robin (9 pts)", "Estadio Nacional, Santiago, Chile"],
+  ["1953", "Paraguay", "Brazil", "Uruguay", "Chile", "3–2 (Playoff)", "Estadio Nacional, Lima, Peru"],
+  ["1949", "Brazil", "Paraguay", "Peru", "Bolivia", "7–0 (Playoff)", "São Januário, Rio de Janeiro, Brazil"],
+  ["1947", "Argentina", "Paraguay", "Uruguay", "Chile", "Round-Robin (13 pts)", "Estadio George Capwell, Guayaquil, Ecuador"],
+  ["1946", "Argentina", "Brazil", "Paraguay", "Uruguay", "Round-Robin (10 pts)", "Buenos Aires, Argentina"],
+  ["1945", "Argentina", "Brazil", "Chile", "Uruguay", "Round-Robin (11 pts)", "Estadio Nacional, Santiago, Chile"],
+  ["1942", "Uruguay", "Argentina", "Brazil", "Paraguay", "Round-Robin (12 pts)", "Estadio Centenario, Montevideo, Uruguay"],
+  ["1941", "Argentina", "Uruguay", "Chile", "Peru", "Round-Robin (8 pts)", "Estadio Nacional, Santiago, Chile"],
+  ["1939", "Peru", "Uruguay", "Paraguay", "Chile", "Round-Robin (8 pts)", "Estadio Nacional, Lima, Peru"],
+  ["1937", "Argentina", "Brazil", "Uruguay", "Paraguay", "2–0 (Playoff)", "Estadio Gasómetro, Buenos Aires, Argentina"],
+  ["1935", "Uruguay", "Argentina", "Peru", "Chile", "Round-Robin (6 pts)", "Estadio Nacional, Lima, Peru"],
+  ["1929", "Argentina", "Paraguay", "Uruguay", "Peru", "Round-Robin (6 pts)", "Buenos Aires, Argentina"],
+  ["1927", "Argentina", "Uruguay", "Peru", "Bolivia", "Round-Robin (6 pts)", "Estadio Nacional, Lima, Peru"],
+  ["1926", "Uruguay", "Argentina", "Chile", "Paraguay", "Round-Robin (8 pts)", "Campos de Sports, Santiago, Chile"],
+  ["1925", "Argentina", "Brazil", "Paraguay", "—", "Round-Robin (7 pts)", "Buenos Aires, Argentina"],
+  ["1924", "Uruguay", "Argentina", "Paraguay", "Chile", "Round-Robin (5 pts)", "Gran Parque Central, Montevideo, Uruguay"],
+  ["1923", "Uruguay", "Argentina", "Paraguay", "Brazil", "Round-Robin (6 pts)", "Gran Parque Central, Montevideo, Uruguay"],
+  ["1922", "Brazil", "Paraguay", "Uruguay", "Argentina", "3–0 (Playoff)", "Estádio das Laranjeiras, Rio de Janeiro, Brazil"],
+  ["1921", "Argentina", "Brazil", "Uruguay", "Paraguay", "Round-Robin (6 pts)", "Estadio Sportivo Barracas, Buenos Aires, Argentina"],
+  ["1920", "Uruguay", "Argentina", "Brazil", "Chile", "Round-Robin (5 pts)", "Valparaíso Sporting, Viña del Mar, Chile"],
+  ["1919", "Brazil", "Uruguay", "Argentina", "Chile", "1–0 (Playoff)", "Estádio das Laranjeiras, Rio de Janeiro, Brazil"],
+  ["1917", "Uruguay", "Argentina", "Brazil", "Chile", "Round-Robin (6 pts)", "Parque Pereira, Montevideo, Uruguay"],
+  ["1916", "Uruguay", "Argentina", "Brazil", "Chile", "Round-Robin (5 pts)", "Buenos Aires & Avellaneda, Argentina"]
+];
+
+// ----------------------------------------------------------------------------
+// N. FIFA CLUB WORLD CUP (2000 to 2025) — Every single edition
+// ----------------------------------------------------------------------------
+const CLUB_WC_RAW = [
+  ["2025", "Chelsea", "Paris Saint-Germain", "Fluminense", "Real Madrid", "3–0", "MetLife Stadium, East Rutherford, United States (32-Team Format)"],
+  ["2023", "Manchester City", "Fluminense", "Al Ahly", "Urawa Red Diamonds", "4–0", "King Abdullah Sports City, Jeddah, Saudi Arabia"],
+  ["2022", "Real Madrid", "Al Hilal", "Flamengo", "Al Ahly", "5–3", "Prince Moulay Abdellah Stadium, Rabat, Morocco"],
+  ["2021", "Chelsea", "Palmeiras", "Al Ahly", "Al Hilal", "2–1 (a.e.t.)", "Mohammed bin Zayed Stadium, Abu Dhabi, UAE"],
+  ["2020", "Bayern Munich", "Tigres UANL", "Al Ahly", "Palmeiras", "1–0", "Education City Stadium, Al Rayyan, Qatar"],
+  ["2019", "Liverpool", "Flamengo", "Monterrey", "Al Hilal", "1–0 (a.e.t.)", "Khalifa International Stadium, Doha, Qatar"],
+  ["2018", "Real Madrid", "Al Ain", "River Plate", "Kashima Antlers", "4–1", "Zayed Sports City Stadium, Abu Dhabi, UAE"],
+  ["2017", "Real Madrid", "Grêmio", "Pachuca", "Al Jazira", "1–0", "Zayed Sports City Stadium, Abu Dhabi, UAE"],
+  ["2016", "Real Madrid", "Kashima Antlers", "Atlético Nacional", "América", "4–2 (a.e.t.)", "International Stadium Yokohama, Yokohama, Japan"],
+  ["2015", "FC Barcelona", "River Plate", "Sanfrecce Hiroshima", "Guangzhou Evergrande", "3–0", "International Stadium Yokohama, Yokohama, Japan"],
+  ["2014", "Real Madrid", "San Lorenzo", "Auckland City", "Cruz Azul", "2–0", "Stade de Marrakech, Marrakesh, Morocco"],
+  ["2013", "Bayern Munich", "Raja Casablanca", "Atlético Mineiro", "Guangzhou Evergrande", "2–0", "Stade de Marrakech, Marrakesh, Morocco"],
+  ["2012", "Corinthians", "Chelsea", "Monterrey", "Al Ahly", "1–0", "International Stadium Yokohama, Yokohama, Japan"],
+  ["2011", "FC Barcelona", "Santos", "Al Sadd", "Kashiwa Reysol", "4–0", "International Stadium Yokohama, Yokohama, Japan"],
+  ["2010", "Inter Milan", "TP Mazembe", "Internacional", "Seongnam Ilhwa", "3–0", "Zayed Sports City Stadium, Abu Dhabi, UAE"],
+  ["2009", "FC Barcelona", "Estudiantes", "Pohang Steelers", "Atlante", "2–1 (a.e.t.)", "Zayed Sports City Stadium, Abu Dhabi, UAE"],
+  ["2008", "Manchester United", "LDU Quito", "Gamba Osaka", "Pachuca", "1–0", "International Stadium Yokohama, Yokohama, Japan"],
+  ["2007", "AC Milan", "Boca Juniors", "Urawa Red Diamonds", "Étoile du Sahel", "4–2", "International Stadium Yokohama, Yokohama, Japan"],
+  ["2006", "Internacional", "FC Barcelona", "Al Ahly", "América", "1–0", "International Stadium Yokohama, Yokohama, Japan"],
+  ["2005", "São Paulo", "Liverpool", "Deportivo Saprissa", "Al-Ittihad", "1–0", "International Stadium Yokohama, Yokohama, Japan"],
+  ["2000", "Corinthians", "Vasco da Gama", "Necaxa", "Real Madrid", "0–0 (4–3 pen.)", "Maracanã Stadium, Rio de Janeiro, Brazil"]
+];
+
+// ============================================================================
+// 3. NORMALIZE ALL 14 COMPETITIONS INTO UNIFIED SCHEMA
+// ============================================================================
+
+function buildLeagueStandings(row, countryHost) {
+  const [season, c1, c2, c3, c4, ptsInfo] = row;
+  if (c2 === "—") {
+    return makeTable([["—", c1, "—", "—", "—", "—", "—", "—"]]);
+  }
+  return makeTable([
+    ["1 (C)", c1, 38, "—", "—", "—", "—", ptsInfo || "Champion"],
+    ["2", c2, 38, "—", "—", "—", "—", "Runner-Up"],
+    ["3", c3, 38, "—", "—", "—", "—", "3rd Place"],
+    ["4", c4, 38, "—", "—", "—", "—", "4th Place"]
+  ]);
+}
+
+function buildCupStandings(row) {
+  const [year, c1, c2, c3, c4, score] = row;
+  const rows = [
+    ["1 (C)", c1, "—", "—", "—", "—", "—", "Champion"],
+    ["2 (RU)", c2, "—", "—", "—", "—", "—", "Runner-Up"]
+  ];
+  if (c3 && c3 !== "—") rows.push(["3 (SF)", c3, "—", "—", "—", "—", "—", "3rd / Semi-Finalist"]);
+  if (c4 && c4 !== "—") rows.push(["4 (SF)", c4, "—", "—", "—", "—", "—", "4th / Semi-Finalist"]);
+  return makeTable(rows);
+}
+
+const COMPETITIONS = [
+  {
+    id: 'ballon_dor',
+    group: 'individual',
+    type: 'individual',
+    span: '1956 – 2026',
+    color: 'amber',
+    items: BALLON_DOR_RAW.map(r => ({
+      year: String(r[0]),
+      winner: r[1],
+      winnerSub: `${r[2]} (${r[3]})`,
+      winnerStat: r[4],
+      runnerUp: r[5],
+      runnerUpSub: `${r[6]} (${r[7]})`,
+      runnerUpStat: r[8],
+      third: r[9],
+      thirdSub: `${r[10]} (${r[11]})`,
+      thirdStat: r[12],
+      venue: r[13],
+      cancelled: r[0] === 2020
+    }))
+  },
+  {
+    id: 'golden_boot',
+    group: 'individual',
+    type: 'individual',
+    span: '1967–68 – 2025–26',
+    color: 'yellow',
+    items: GOLDEN_BOOT_RAW.map(r => ({
+      year: r[0],
+      winner: r[1],
+      winnerSub: `${r[2]} (${r[3]})`,
+      winnerStat: r[4],
+      runnerUp: r[5],
+      runnerUpSub: `${r[6]} (${r[7]})`,
+      runnerUpStat: r[8],
+      third: r[9],
+      thirdSub: `${r[10]} (${r[11]})`,
+      thirdStat: r[12],
+      venue: r[13],
+      cancelled: false
+    }))
+  },
+  {
+    id: 'ucl',
+    group: 'european',
+    type: 'club',
+    span: '1955–56 – 2025–26',
+    color: 'blue',
+    items: UCL_RAW.map(r => ({
+      year: r[0],
+      winner: r[1],
+      runnerUp: r[2],
+      score: r[3],
+      venue: r[4],
+      table: makeTable(r[5])
+    }))
+  },
+  {
+    id: 'uel',
+    group: 'european',
+    type: 'club',
+    span: '1971–72 – 2025–26',
+    color: 'orange',
+    items: UEL_RAW.map(r => ({
+      year: r[0],
+      winner: r[1],
+      runnerUp: r[2],
+      score: r[3],
+      venue: r[4],
+      table: makeTable([
+        ["1 (C)", r[1], "—", "—", "—", "—", "—", "Champion"],
+        ["2 (RU)", r[2], "—", "—", "—", "—", "—", "Runner-Up"]
+      ])
+    }))
+  },
+  {
+    id: 'uecl',
+    group: 'european',
+    type: 'club',
+    span: '2021–22 – 2025–26',
+    color: 'emerald',
+    items: UECL_RAW.map(r => ({
+      year: r[0],
+      winner: r[1],
+      runnerUp: r[2],
+      score: r[3],
+      venue: r[4],
+      table: makeTable([
+        ["1 (C)", r[1], "—", "—", "—", "—", "—", "Champion"],
+        ["2 (RU)", r[2], "—", "—", "—", "—", "—", "Runner-Up"]
+      ])
+    }))
+  },
+  {
+    id: 'epl',
+    group: 'league',
+    type: 'club',
+    span: '1992–93 – 2025–26',
+    color: 'indigo',
+    items: EPL_RAW.map(r => ({
+      year: r[0],
+      winner: r[1],
+      runnerUp: r[2],
+      score: r[5],
+      venue: r[6] || "England (Nationwide Home & Away)",
+      table: buildLeagueStandings(r, "England")
+    }))
+  },
+  {
+    id: 'laliga',
+    group: 'league',
+    type: 'club',
+    span: '1929 – 2025–26',
+    color: 'rose',
+    items: LALIGA_RAW.map(r => ({
+      year: r[0],
+      winner: r[1],
+      runnerUp: r[2],
+      score: r[5],
+      venue: "Spain (Nationwide Home & Away)",
+      table: buildLeagueStandings(r, "Spain")
+    }))
+  },
+  {
+    id: 'ligue1',
+    group: 'league',
+    type: 'club',
+    span: '1932–33 – 2025–26',
+    color: 'sky',
+    items: LIGUE1_RAW.map(r => ({
+      year: r[0],
+      winner: r[1],
+      runnerUp: r[2],
+      score: r[5],
+      venue: "France & Monaco (Nationwide Home & Away)",
+      table: buildLeagueStandings(r, "France")
+    }))
+  },
+  {
+    id: 'seriea',
+    group: 'league',
+    type: 'club',
+    span: '1898 – 2025–26',
+    color: 'cyan',
+    items: SERIEA_RAW.map(r => ({
+      year: r[0],
+      winner: r[1],
+      runnerUp: r[2],
+      score: r[5],
+      venue: "Italy (Nationwide Home & Away)",
+      table: buildLeagueStandings(r, "Italy")
+    }))
+  },
+  {
+    id: 'bundesliga',
+    group: 'league',
+    type: 'club',
+    span: '1963–64 – 2025–26',
+    color: 'red',
+    items: BUNDESLIGA_RAW.map(r => ({
+      year: r[0],
+      winner: r[1],
+      runnerUp: r[2],
+      score: r[5],
+      venue: "Germany (Nationwide Home & Away)",
+      table: buildLeagueStandings(r, "Germany")
+    }))
+  },
+  {
+    id: 'world_cup',
+    group: 'international',
+    type: 'club',
+    span: '1930 – 2026',
+    color: 'amber',
+    items: WORLD_CUP_RAW.map(r => ({
+      year: r[0],
+      winner: r[1],
+      runnerUp: r[2],
+      score: r[5],
+      venue: r[6],
+      table: makeTable(r[7])
+    }))
+  },
+  {
+    id: 'euros',
+    group: 'international',
+    type: 'club',
+    span: '1960 – 2024',
+    color: 'blue',
+    items: EUROS_RAW.map(r => ({
+      year: r[0],
+      winner: r[1],
+      runnerUp: r[2],
+      score: r[5],
+      venue: r[6],
+      table: makeTable(r[7])
+    }))
+  },
+  {
+    id: 'copa_america',
+    group: 'international',
+    type: 'club',
+    span: '1916 – 2024',
+    color: 'teal',
+    items: COPA_AMERICA_RAW.map(r => ({
+      year: r[0],
+      winner: r[1],
+      runnerUp: r[2],
+      score: r[5],
+      venue: r[6],
+      table: buildCupStandings(r)
+    }))
+  },
+  {
+    id: 'club_wc',
+    group: 'international',
+    type: 'club',
+    span: '2000 – 2025',
+    color: 'violet',
+    items: CLUB_WC_RAW.map(r => ({
+      year: r[0],
+      winner: r[1],
+      runnerUp: r[2],
+      score: r[5],
+      venue: r[6],
+      table: buildCupStandings(r)
+    }))
+  }
+];
+
+// ============================================================================
+// 4. APPLICATION STATE & RENDERING
+// ============================================================================
+let selectedCompId = 'ballon_dor';
+let yearQuery = '';
+let sortNewestFirst = true;
+
+// DOM Elements
+const langBtn = document.getElementById('lang-btn');
+const langMenu = document.getElementById('lang-menu');
+const currentLangLabel = document.getElementById('current-lang-label');
+const compSelectorBtn = document.getElementById('comp-selector-btn');
+const compDropdown = document.getElementById('comp-dropdown');
+const compChevron = document.getElementById('comp-chevron');
+const compMenuGrid = document.getElementById('comp-menu-grid');
+const selectedCompTitle = document.getElementById('selected-comp-title');
+const selectedCompCount = document.getElementById('selected-comp-count');
+const selectedCompIcon = document.getElementById('selected-comp-icon');
+const yearInput = document.getElementById('year-input');
+const clearYearBtn = document.getElementById('clear-year-btn');
+const sortToggleBtn = document.getElementById('sort-toggle-btn');
+const sortLabel = document.getElementById('sort-label');
+const editionsGrid = document.getElementById('editions-grid');
+const emptyState = document.getElementById('empty-state');
+const detailModal = document.getElementById('detail-modal');
+const closeModalBtn = document.getElementById('close-modal-btn');
+
+function getCompIconSvg(group) {
+  if (group === 'individual') {
+    return `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`;
+  }
+  if (group === 'european') {
+    return `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+  }
+  if (group === 'league') {
+    return `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+  }
+  return `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`;
+}
+
+function getCategoryLabel(group) {
+  if (group === 'individual') return t('catIndividual');
+  if (group === 'european') return t('catEuropean');
+  if (group === 'league') return t('catLeague');
+  return t('catInternational');
+}
+
+function renderLanguageMenu() {
+  langMenu.innerHTML = LANGUAGES.map(l => `
+    <button type="button" data-lang="${l.code}" class="w-full flex items-center justify-between px-3.5 py-2 text-left text-xs sm:text-sm ${l.code === currentLang ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-700 hover:bg-slate-50 font-medium'} transition">
+      <span class="flex items-center gap-2"><span>${l.flag}</span><span>${l.name}</span></span>
+      ${l.code === currentLang ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>' : ''}
+    </button>
+  `).join('');
+
+  langMenu.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentLang = btn.getAttribute('data-lang');
+      const found = LANGUAGES.find(x => x.code === currentLang);
+      currentLangLabel.textContent = found ? found.name : 'English';
+      langMenu.classList.add('hidden');
+      renderAll();
+    });
+  });
+}
+
+function renderCompDropdown() {
+  const groups = [
+    { key: 'individual', label: t('catIndividual') },
+    { key: 'european', label: t('catEuropean') },
+    { key: 'league', label: t('catLeague') },
+    { key: 'international', label: t('catInternational') }
+  ];
+
+  compMenuGrid.innerHTML = groups.map(g => {
+    const comps = COMPETITIONS.filter(c => c.group === g.key);
+    return `
+      <div class="bg-slate-50/70 rounded-xl p-2.5 border border-slate-200/70">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 pb-1.5">${g.label}</div>
+        <div class="space-y-1">
+          ${comps.map(c => {
+            const active = c.id === selectedCompId;
+            return `
+              <button type="button" data-comp="${c.id}" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left transition ${active ? 'bg-emerald-600 text-white shadow-xs font-bold' : 'hover:bg-white text-slate-800 font-semibold'}">
+                <span class="text-xs sm:text-sm truncate">${trComp(c.id)}</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-md shrink-0 ${active ? 'bg-emerald-500/80 text-white' : 'bg-slate-200/70 text-slate-600'}">${c.items.length}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  compMenuGrid.querySelectorAll('button[data-comp]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedCompId = btn.getAttribute('data-comp');
+      compDropdown.classList.add('hidden');
+      compChevron.classList.remove('rotate-180');
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+}
+
+function updateStaticLabels() {
+  document.getElementById('badge-archive').textContent = t('archiveBadge');
+  document.getElementById('lbl-select-tournament').textContent = t('selectTournament');
+  yearInput.placeholder = t('yearPlaceholder');
+  sortLabel.textContent = sortNewestFirst ? t('newest') : t('oldest');
+  document.getElementById('lbl-showing').textContent = t('showing');
+  document.getElementById('empty-title').textContent = t('noResults');
+  document.getElementById('empty-subtitle').textContent = t('noResultsSub');
+  document.getElementById('empty-reset-btn').textContent = t('showAll');
+}
+
+function renderFeed() {
+  const comp = COMPETITIONS.find(c => c.id === selectedCompId) || COMPETITIONS[0];
+
+  // Update selector bar & banner
+  selectedCompTitle.textContent = trComp(comp.id);
+  selectedCompCount.textContent = `${comp.items.length} ${t('editions')}`;
+  selectedCompIcon.innerHTML = getCompIconSvg(comp.group);
+
+  document.getElementById('banner-category').textContent = getCategoryLabel(comp.group);
+  document.getElementById('banner-span').textContent = comp.span;
+  document.getElementById('banner-title').textContent = trComp(comp.id);
+  document.getElementById('banner-desc').textContent = comp.type === 'individual' ? t('descIndividual') : t('descClub');
+
+  // Filter & sort items
+  let list = [...comp.items];
+  if (!sortNewestFirst) {
+    list.reverse();
+  }
+
+  const q = yearQuery.trim().toLowerCase();
+  if (q) {
+    list = list.filter(item => item.year.toLowerCase().includes(q));
+  }
+
+  document.getElementById('showing-count').textContent = `${list.length} / ${comp.items.length}`;
+
+  if (list.length === 0) {
+    editionsGrid.innerHTML = '';
+    emptyState.classList.remove('hidden');
+    return;
+  }
+
+  emptyState.classList.add('hidden');
+
+  editionsGrid.innerHTML = list.map((item, idx) => {
+    const isIndividual = comp.type === 'individual';
+    const winnerName = trEntity(item.winner);
+    const runnerName = trEntity(item.runnerUp);
+    const isSuspended = item.cancelled || item.winner.includes('Suspended');
+
+    return `
+      <button type="button" data-year="${encodeURIComponent(item.year)}" class="edition-card card-hover text-left w-full rounded-2xl bg-white border border-slate-200/90 p-4 flex flex-col justify-between gap-3 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+        <div>
+          <!-- Top Row: Year Pill & Stat/Score -->
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-extrabold tracking-tight ${isSuspended ? 'bg-slate-100 text-slate-600' : 'bg-emerald-50 text-emerald-800 border border-emerald-200/70'}">
+              ${item.year}
+            </span>
+            <span class="text-xs font-semibold text-slate-500 truncate max-w-[60%]">
+              ${isIndividual ? trEntity(item.winnerStat) : trEntity(item.score)}
+            </span>
+          </div>
+
+          <!-- Winner Highlight -->
+          <div class="flex items-start gap-2.5">
+            <div class="w-7 h-7 rounded-lg ${isSuspended ? 'bg-slate-100 text-slate-400' : 'bg-amber-50 text-amber-500 border border-amber-200/60'} flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${t('winner')}</div>
+              <div class="text-base font-extrabold text-slate-900 leading-snug truncate">${winnerName}</div>
+              ${isIndividual
+                ? `<div class="text-xs text-slate-500 truncate mt-0.5">${trEntity(item.winnerSub)}</div>`
+                : `<div class="text-xs text-slate-500 truncate mt-0.5">${t('runnerUp')}: <span class="font-semibold text-slate-700">${runnerName}</span></div>`
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Footer Prompt -->
+        <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-emerald-700">
+          <span class="truncate">${isIndividual ? t('clickForDetails') : t('clickForTable')}</span>
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </button>
+    `;
+  }).join('');
+
+  editionsGrid.querySelectorAll('.edition-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const yr = decodeURIComponent(card.getAttribute('data-year'));
+      const found = comp.items.find(x => x.year === yr);
+      if (found) openModal(comp, found);
+    });
+  });
+}
+
+function openModal(comp, item) {
+  document.getElementById('modal-badge').textContent = item.year;
+  document.getElementById('modal-comp-name').textContent = trComp(comp.id);
+  document.getElementById('modal-title').textContent = `${item.year} • ${trComp(comp.id)}`;
+
+  const modalBody = document.getElementById('modal-body');
+
+  if (comp.type === 'individual') {
+    if (item.cancelled) {
+      modalBody.innerHTML = `
+        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+          <div class="text-lg font-extrabold text-slate-800">${t('cancelledNote')}</div>
+          <p class="text-sm text-slate-500 mt-1">${trEntity(item.venue)}</p>
+        </div>
+      `;
+    } else {
+      modalBody.innerHTML = `
+        <!-- Podium Cards: Winner, Runner-Up, 2nd Runner-Up -->
+        <div class="space-y-3">
+          <!-- 1st Place: Winner -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-50/90 via-yellow-50/60 to-white border border-amber-200 shadow-xs flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-amber-400 text-white font-black text-lg flex items-center justify-center shadow-xs shrink-0">1</div>
+              <div class="min-w-0">
+                <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 mb-0.5">${t('winner')}</span>
+                <div class="text-lg sm:text-xl font-extrabold text-slate-900 truncate">${trEntity(item.winner)}</div>
+                <div class="text-xs sm:text-sm font-medium text-slate-600 truncate">${trEntity(item.winnerSub)}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[11px] font-semibold text-slate-400 uppercase">${t('pointsGoals')}</div>
+              <div class="text-sm sm:text-base font-extrabold text-amber-700">${trEntity(item.winnerStat)}</div>
+            </div>
+          </div>
+
+          <!-- 2nd Place: Runner-Up -->
+          <div class="p-4 rounded-2xl bg-slate-50/90 border border-slate-200 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-slate-300 text-slate-800 font-black text-base flex items-center justify-center shrink-0">2</div>
+              <div class="min-w-0">
+                <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-200/80 text-slate-700 mb-0.5">${t('runnerUp')}</span>
+                <div class="text-base sm:text-lg font-bold text-slate-900 truncate">${trEntity(item.runnerUp)}</div>
+                <div class="text-xs text-slate-500 truncate">${trEntity(item.runnerUpSub)}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs sm:text-sm font-bold text-slate-700">${trEntity(item.runnerUpStat)}</div>
+            </div>
+          </div>
+
+          <!-- 3rd Place: 2nd Runner-Up -->
+          <div class="p-4 rounded-2xl bg-orange-50/40 border border-orange-200/70 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-amber-700/80 text-white font-black text-base flex items-center justify-center shrink-0">3</div>
+              <div class="min-w-0">
+                <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-orange-100 text-orange-800 mb-0.5">${t('secondRunnerUp')}</span>
+                <div class="text-base sm:text-lg font-bold text-slate-900 truncate">${trEntity(item.third)}</div>
+                <div class="text-xs text-slate-500 truncate">${trEntity(item.thirdSub)}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs sm:text-sm font-bold text-slate-700">${trEntity(item.thirdStat)}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ceremony Venue Footer -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center gap-2.5 text-xs sm:text-sm text-slate-600">
+          <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span><strong class="text-slate-800">${t('heldAt')}:</strong> ${trEntity(item.venue)}</span>
+        </div>
+      `;
+    }
+  } else {
+    // Club or International Tournament View: Where it was held + Champion + Complete Tournament Table
+    const tableRowsHtml = (item.table || []).map((row, idx) => {
+      const isChamp = idx === 0;
+      return `
+        <tr class="${isChamp ? 'bg-emerald-50/70 font-bold text-slate-900' : 'border-t border-slate-100 text-slate-700'}">
+          <td class="py-2.5 px-3 text-xs font-extrabold whitespace-nowrap">${row.pos}</td>
+          <td class="py-2.5 px-3 text-xs sm:text-sm font-bold whitespace-nowrap">${trEntity(row.team)}</td>
+          <td class="py-2.5 px-2.5 text-xs text-center">${row.p}</td>
+          <td class="py-2.5 px-2.5 text-xs text-center">${row.w}</td>
+          <td class="py-2.5 px-2.5 text-xs text-center">${row.d}</td>
+          <td class="py-2.5 px-2.5 text-xs text-center">${row.l}</td>
+          <td class="py-2.5 px-2.5 text-xs text-center">${row.gd}</td>
+          <td class="py-2.5 px-3 text-xs text-right font-bold whitespace-nowrap ${isChamp ? 'text-emerald-700' : 'text-slate-600'}">${trEntity(String(row.pts))}</td>
+        </tr>
+      `;
+    }).join('');
+
+    modalBody.innerHTML = `
+      <!-- Venue & Final Result Banner -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90">
+          <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>${t('heldAt')}</span>
+          </div>
+          <div class="text-sm sm:text-base font-extrabold text-slate-900">${trEntity(item.venue)}</div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700 mb-1">${t('finalScore')}</div>
+          <div class="text-sm sm:text-base font-extrabold text-slate-900">${trEntity(item.score)}</div>
+        </div>
+      </div>
+
+      <!-- Champion & Runner-Up Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-white border border-emerald-200">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">${t('winner')}</div>
+          <div class="text-lg font-extrabold text-slate-900 mt-0.5">${trEntity(item.winner)}</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">${t('runnerUp')}</div>
+          <div class="text-lg font-bold text-slate-800 mt-0.5">${trEntity(item.runnerUp)}</div>
+        </div>
+      </div>
+
+      <!-- Complete Tournament Table -->
+      <div>
+        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">${t('tournamentTable')}</div>
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100/90 text-[11px] font-bold uppercase text-slate-500">
+                <th class="py-2.5 px-3">${t('pos')}</th>
+                <th class="py-2.5 px-3">${t('clubTeam')}</th>
+                <th class="py-2.5 px-2.5 text-center">${t('played')}</th>
+                <th class="py-2.5 px-2.5 text-center">${t('won')}</th>
+                <th class="py-2.5 px-2.5 text-center">${t('drawn')}</th>
+                <th class="py-2.5 px-2.5 text-center">${t('lost')}</th>
+                <th class="py-2.5 px-2.5 text-center">${t('gd')}</th>
+                <th class="py-2.5 px-3 text-right">${t('pts')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tableRowsHtml}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  detailModal.classList.remove('hidden');
+  document.body.classList.add('overflow-hidden');
+}
+
+function closeModal() {
+  detailModal.classList.add('hidden');
+  document.body.classList.remove('overflow-hidden');
+}
+
+function renderAll() {
+  updateStaticLabels();
+  renderLanguageMenu();
+  renderCompDropdown();
+  renderFeed();
+}
+
+// ============================================================================
+// 5. EVENT LISTENERS
+// ============================================================================
+langBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  langMenu.classList.toggle('hidden');
+  compDropdown.classList.add('hidden');
+  compChevron.classList.remove('rotate-180');
+});
+
+compSelectorBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  compDropdown.classList.toggle('hidden');
+  compChevron.classList.toggle('rotate-180');
+  langMenu.classList.add('hidden');
+});
+
+document.addEventListener('click', (e) => {
+  if (!document.getElementById('lang-wrapper').contains(e.target)) {
+    langMenu.classList.add('hidden');
+  }
+  if (!document.getElementById('comp-selector-wrapper').contains(e.target)) {
+    compDropdown.classList.add('hidden');
+    compChevron.classList.remove('rotate-180');
+  }
+});
+
+yearInput.addEventListener('input', (e) => {
+  yearQuery = e.target.value;
+  clearYearBtn.classList.toggle('hidden', yearQuery.length === 0);
+  renderFeed();
+});
+
+clearYearBtn.addEventListener('click', () => {
+  yearQuery = '';
+  yearInput.value = '';
+  clearYearBtn.classList.add('hidden');
+  renderFeed();
+  yearInput.focus();
+});
+
+document.getElementById('empty-reset-btn').addEventListener('click', () => {
+  yearQuery = '';
+  yearInput.value = '';
+  clearYearBtn.classList.add('hidden');
+  renderFeed();
+});
+
+sortToggleBtn.addEventListener('click', () => {
+  sortNewestFirst = !sortNewestFirst;
+  sortLabel.textContent = sortNewestFirst ? t('newest') : t('oldest');
+  renderFeed();
+});
+
+closeModalBtn.addEventListener('click', closeModal);
+detailModal.addEventListener('click', (e) => {
+  if (e.target === detailModal) closeModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !detailModal.classList.contains('hidden')) {
+    closeModal();
+  }
+});
+
+// Initialize App
+window.addEventListener('DOMContentLoaded', () => {
+  renderAll();
+});
+</script>
+</body>
+</html>
